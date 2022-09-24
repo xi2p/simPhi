@@ -132,6 +132,8 @@ SONG: os.PathLike
 
 BeatObject: object  # 提供秒转拍服务
 
+MODE = "autoplay"
+
 OFFSET = 0
 
 PREPARE_DURATION = 3

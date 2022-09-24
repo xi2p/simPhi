@@ -11,7 +11,7 @@ import debug
 
 
 def run(beatmap_path, skip=0):
-
+    core.MODE = "autoplay"
     pygame.init()
 
     data.load_beatmap(beatmap_path)
@@ -118,8 +118,8 @@ def run(beatmap_path, skip=0):
     respond = core.read_server()[:-2]
     respond = core.read_server()[:-2]
     respond = core.read_server()[:-2]
-    # ---------- GAME START ----------
 
+    # ---------- GAME START ----------
 
     while 1:
         if scene == PLAYING:
@@ -184,50 +184,29 @@ def run(beatmap_path, skip=0):
                     if block[0] != "4":
                         _, x1, y1, x2, y2, x3, y3, x4, y4, r, g, b, alpha = map(float, block.split(" "))
                         pygame.draw.polygon(surface,
-                                            (r,
-                                             g,
-                                             b,
-                                             alpha), [
-                                                (x1,
-                                                 y1),
-                                                (x2,
-                                                 y2),
-                                                (x3,
-                                                 y3),
-                                                (x4,
-                                                 y4,)
+                                            (r, g, b, alpha), [
+                                                (x1, y1),
+                                                (x2, y2),
+                                                (x3, y3),
+                                                (x4, y4),
                                             ])
                     elif block[0] == "4":
-                        _, x1, y1, x2, y2, x3, y3, x4, y4, x5, x6, x7, x8, y5, y6, y7, y8, r, g, b, alpha = map(float,
-                                                                                                                block.split(
-                                                                                                                    " "))
+                        _, x1, y1, x2, y2, x3, y3, x4, y4, x5, x6, x7, x8, y5, y6, y7, y8, r, g, b, alpha = \
+                            map(float, block.split(" "))
+
                         pygame.draw.polygon(surface,
-                                            (r,
-                                             g,
-                                             b,
-                                             alpha), [
-                                                (x1,
-                                                 y1),
-                                                (x2,
-                                                 y2),
-                                                (x3,
-                                                 y3),
-                                                (x4,
-                                                 y4),
+                                            (r, g, b, alpha), [
+                                                (x1, y1),
+                                                (x2, y2),
+                                                (x3, y3),
+                                                (x4, y4),
                                             ])
                         pygame.draw.polygon(surface,
-                                            (r,
-                                             g,
-                                             b,
-                                             alpha), [
-                                                (x5,
-                                                 y5),
-                                                (x6,
-                                                 y6),
-                                                (x7,
-                                                 y7),
-                                                (x8,
-                                                 y8),
+                                            (r, g, b, alpha), [
+                                                (x5, y5),
+                                                (x6, y6),
+                                                (x7, y7),
+                                                (x8, y8),
                                             ])
 
             respond = core.read_server()[:-2]
@@ -256,65 +235,14 @@ def run(beatmap_path, skip=0):
 
             evalPainter.blit(surface)
 
-            # for jl in core.judge_line_list:
-            # jl.blit(surface, beat)
-
-            # note_bin = []
-            # for note in jl.not_holds:
-            # if note.at < beat:
-            # note_bin.append(note)
-            # else:
-            # break
-            # for note in note_bin:
-            # jl.not_holds.remove(note)
-            # if note in jl.above1:
-            # jl.above1.remove(note)
-            # else:
-            # jl.above2.remove(note)
-            # if not note.fake:
-            # evalPainter.add_note(note, core.Eval.PERFECT)
-            # if core.ENABLE_SOUND:
-            # if note.id == element.Note.TAP:
-            # core.TAP_SOUND.play()
-            # elif note.id == element.Note.DRAG:
-            # core.DRAG_SOUND.play()
-            # elif note.id == element.Note.FLICK:
-            # core.FLICK_SOUND.play()
-            # note_num += 1
-
-            # note_bin = []
-            # for note in jl.holds:
-            # if note.end < beat:
-            # note_bin.append(note)
-
-            # if note.at <= beat and (time.time() - note.last_eval_time >= 0.2):
-            # if not note.fake:
-            # if note.last_eval_time == -1:
-            # if core.ENABLE_SOUND:
-            # core.TAP_SOUND.play()
-            # evalPainter.add_note(note, core.Eval.PERFECT)
-            # note.last_eval_time = time.time()
-
-            # for note in note_bin:
-            # jl.holds.remove(note)
-            # if note in jl.above1:
-            # jl.above1.remove(note)
-            # else:
-            # jl.above2.remove(note)
-            # if not note.fake:
-            # note_num += 1
-
-            # # elementPainter.paint(surface, beat)
-
-            # evalPainter.blit(surface)
-
             # ---------- DISPLAY ELEMENTS ----------
 
             # ---------- DISPLAY TEXTS ----------
 
             combo_text = font30.render("COMBO", True, (255, 255, 255))
             combo_num_text = font40.render(str(note_num), True, (255, 255, 255))
-            score_text = font30.render(str(int(note_num / core.NOTE_NUM * 1000000)).rjust(7, '0'), True, (255, 255, 255))
+            score_text = font30.render(str(int(note_num / core.NOTE_NUM * 1000000)).rjust(7, '0'), True,
+                                       (255, 255, 255))
             fps_text = font25.render(str(int(clock.get_fps())).rjust(3, "0"), True, (255, 255, 255))
             offset_text = font20.render(f"OFFSET={core.OFFSET}", True, (255, 255, 255))
 
@@ -461,7 +389,8 @@ def run(beatmap_path, skip=0):
 
             combo_text = font30.render("COMBO", True, (255, 255, 255))
             combo_num_text = font40.render(str(note_num), True, (255, 255, 255))
-            score_text = font30.render(str(int(note_num / core.NOTE_NUM * 1000000)).rjust(7, '0'), True, (255, 255, 255))
+            score_text = font30.render(str(int(note_num / core.NOTE_NUM * 1000000)).rjust(7, '0'), True,
+                                       (255, 255, 255))
             fps_text = font25.render(str(int(clock.get_fps())).rjust(3, "0"), True, (255, 255, 255))
             offset_text = font20.render(f"OFFSET={core.OFFSET}", True, (255, 255, 255))
 
@@ -542,7 +471,8 @@ def run(beatmap_path, skip=0):
             ))
 
             surface.blit(score_text, (
-                core.WIDTH * 0.57 + delta_x + 8 + phi_image.get_width(), core.HEIGHT * 0.3 - 5 - score_text.get_height() / 2
+                core.WIDTH * 0.57 + delta_x + 8 + phi_image.get_width(),
+                core.HEIGHT * 0.3 - 5 - score_text.get_height() / 2
             ))
 
             surface.blit(perfect_text, (

@@ -23,7 +23,7 @@ def load_rpe(rpe_path):
     core.send_to_server(f"init {os.path.realpath('resources/audio/tap.wav').replace(backslash, '/')} "
                         f"{os.path.realpath('resources/audio/drag.wav').replace(backslash, '/')} "
                         f"{os.path.realpath('resources/audio/flick.wav').replace(backslash, '/')}")
-
+    core.send_to_server(f"init {core.MODE}")
     fp = open(rpe_path, 'r', encoding="UTF-8")
     chart_json = load(fp)
     fp.close()
