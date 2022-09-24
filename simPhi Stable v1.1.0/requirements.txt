@@ -1,0 +1,4 @@
+pygame~=2.1.2
+tinytag~=1.8.1
+Pillow~=9.2.0
+colorama~=0.4.4

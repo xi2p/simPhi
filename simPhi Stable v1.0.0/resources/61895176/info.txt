@@ -1,0 +1,9 @@
+#
+Name: Arcana Eden
+Path: 61895176
+Song: 61895176.mp3
+Picture: 61895176.jpg
+Chart: 61895176.json
+Level: IN Lv.15
+Composer: Team Grimoire vs Sakuzyo vs Laur
+Charter: rA vs Nk vs B
