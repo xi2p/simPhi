@@ -7,7 +7,6 @@ import data
 import easing
 import element
 import tinytag
-import debug
 
 
 def run(beatmap_path, skip=0):

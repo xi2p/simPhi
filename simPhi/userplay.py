@@ -7,7 +7,6 @@ import data
 import easing
 import element
 import tinytag
-import debug
 
 
 def run(beatmap_path, skip=0):
@@ -134,7 +133,10 @@ def run(beatmap_path, skip=0):
                     core.send_to_server("shutdown")
                     sys.exit(0)
                 elif event.type == pygame.KEYDOWN:
-                    print(event)
+                    # command format: pk (1 if down else 0) scancode beat
+                    core.send_to_server(f"pk 1 {event.scancode} {int(beat)}")
+                elif event.type == pygame.KEYUP:
+                    core.send_to_server(f"pk 0 {event.scancode} {int(beat)}")
 
             # ---------- EVENT RESPOND ----------
 

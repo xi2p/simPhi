@@ -6,4 +6,5 @@
 
 import userplay
 
-userplay.run("../downloaded_beatmap/Phigros Theme(offset=50ms).zip", 36)
+userplay.run("../downloaded_beatmap/Phigros Ending.zip", 0)
+
