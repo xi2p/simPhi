@@ -142,23 +142,33 @@ END_DURATION_2 = 0.8
 
 judge_line_list = []
 
+perfect_num = 0
+good_num = 0
+miss_num = 0
+bad_num = 0
+score = 0
+combo = 0
+
+host = 'localhost'
+port = 1222
+
 
 def send_to_server(msg: str):
     client.send((msg + "\n").encode())
-    
+
+
 def read_server():
     string = ""
-    while ("$" not in string):
+    while "$" not in string:
         string += client.recv(1).decode()
     return string
+
 
 AUTO_BOOT_SERVER = False
 # AUTO_BOOT_SERVER = True
 
 if AUTO_BOOT_SERVER:
     try:
-        host = 'localhost'
-        port = 9999
         client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         client.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)  # 在客户端开启心跳维护
         client.connect((host, port))
@@ -170,14 +180,10 @@ if AUTO_BOOT_SERVER:
     # 寻找java jdk路径
 
     subprocess.Popen("\"C:/Program Files/Common Files/Oracle/Java/javapath/java\" org.xi2p.Server", shell=True)
-    host = 'localhost'
-    port = 9999
     client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     client.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)  # 在客户端开启心跳维护
     client.connect((host, port))
 else:
-    host = 'localhost'
-    port = 9999
     client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     client.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)  # 在客户端开启心跳维护
     client.connect((host, port))

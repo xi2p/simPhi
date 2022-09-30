@@ -11,6 +11,7 @@ import debug
 
 
 def run(beatmap_path, skip=0):
+    core.MODE = "userplay"
     pygame.init()
 
     data.load_beatmap(beatmap_path)
@@ -42,7 +43,7 @@ def run(beatmap_path, skip=0):
     # 初始化界面
     screen = pygame.display.set_mode((core.WIDTH, core.HEIGHT))
     surface = pygame.Surface((core.WIDTH, core.HEIGHT), pygame.SRCALPHA)
-    pygame.display.set_caption("SimPhi v1.1.0 - Code by xi2p")
+    pygame.display.set_caption("SimPhi v1.2.0 - Code by xi2p")
 
     # 初始化时钟
     clock = pygame.time.Clock()
@@ -117,6 +118,9 @@ def run(beatmap_path, skip=0):
     respond = core.read_server()[:-2]
     respond = core.read_server()[:-2]
     respond = core.read_server()[:-2]
+    respond = core.read_server()[:-2]
+    respond = respond.split("|")
+    core.score, core.perfect_num, core.good_num, core.bad_num, core.miss_num, core.combo = map(int, respond)
 
     # ---------- GAME START ----------
 
@@ -125,21 +129,12 @@ def run(beatmap_path, skip=0):
             # ---------- EVENT RESPOND ----------
 
             for event in pygame.event.get():
+
                 if event.type == pygame.QUIT:
                     core.send_to_server("shutdown")
                     sys.exit(0)
                 elif event.type == pygame.KEYDOWN:
-
-                    if event.scancode == 82:
-                        core.DEBUG_K += 0.05
-                    elif event.scancode == 81:
-                        core.DEBUG_K -= 0.05
-                    elif event.scancode == 79:
-                        core.DEBUG_N += 0.05
-                    elif event.scancode == 80:
-                        core.DEBUG_N -= 0.05
-
-                    print(core.DEBUG_K, core.DEBUG_N)
+                    print(event)
 
             # ---------- EVENT RESPOND ----------
 
@@ -167,6 +162,7 @@ def run(beatmap_path, skip=0):
             core.send_to_server(f"gc {beat}")
             respond = core.read_server()[:-2]
             # print(c.Fore.RED, respond)
+
             if respond:
                 respond = respond.split("|")
 
@@ -213,8 +209,9 @@ def run(beatmap_path, skip=0):
             if respond:
                 respond = respond.split("|")
                 for block in respond:
-                    x, y = map(float, block.split(' '))
-                    evalPainter.add_note(x, y, core.Eval.PERFECT)
+                    x, y, eval_string = block.split(' ')
+                    x, y = float(x), float(y)
+                    evalPainter.add_note(x, y, eval_string)
 
             respond = core.read_server()[:-2]
             # print(c.Fore.YELLOW, respond)
@@ -232,6 +229,12 @@ def run(beatmap_path, skip=0):
                         core.TAP_SOUND.play()
                     note_num += 1
 
+            respond = core.read_server()[:-2]
+
+            if respond:
+                respond = respond.split("|")
+                core.score, core.perfect_num, core.good_num, core.bad_num, core.miss_num, core.combo = map(int, respond)
+
             evalPainter.blit(surface)
 
             # ---------- DISPLAY ELEMENTS ----------
@@ -239,13 +242,12 @@ def run(beatmap_path, skip=0):
             # ---------- DISPLAY TEXTS ----------
 
             combo_text = font30.render("COMBO", True, (255, 255, 255))
-            combo_num_text = font40.render(str(note_num), True, (255, 255, 255))
-            score_text = font30.render(str(int(note_num / core.NOTE_NUM * 1000000)).rjust(7, '0'), True,
-                                       (255, 255, 255))
+            combo_num_text = font40.render(str(core.combo), True, (255, 255, 255))
+            score_text = font30.render(str(core.score).rjust(7, '0'), True, (255, 255, 255))
             fps_text = font25.render(str(int(clock.get_fps())).rjust(3, "0"), True, (255, 255, 255))
             offset_text = font20.render(f"OFFSET={core.OFFSET}", True, (255, 255, 255))
 
-            if note_num >= 3:
+            if core.combo >= 3:
                 surface.blit(combo_text, (core.WIDTH / 2 - combo_text.get_width() / 2, 40))
                 surface.blit(combo_num_text, (core.WIDTH / 2 - combo_num_text.get_width() / 2, 0))
 
@@ -268,7 +270,7 @@ def run(beatmap_path, skip=0):
 
             screen.blit(surface, (0, 0))
             pygame.display.flip()
-            clock.tick(60)
+            clock.tick(120)
             # beat = core.BeatObject.get_value(skip/60)
             beat = core.BeatObject.get_value((pygame.mixer.music.get_pos() / 1000 + skip - core.OFFSET / 1000) / 60)
 
@@ -365,7 +367,7 @@ def run(beatmap_path, skip=0):
                 bad_text = font20.render("Bad", True, (255, 255, 255))
                 miss_text = font20.render("Miss", True, (255, 255, 255))
 
-                perfect_num_text = font20.render(f"{note_num}", True, (255, 255, 255))
+                perfect_num_text = font20.render(f"{core.combo}", True, (255, 255, 255))
                 good_num_text = font20.render("0", True, (255, 255, 255))
                 bad_num_text = font20.render("0", True, (255, 255, 255))
                 miss_num_text = font20.render("0", True, (255, 255, 255))
