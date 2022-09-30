@@ -59,6 +59,13 @@ class Texture:
     Hold = 6
     Line = 7
     EvalImg = 8
+    Phi = 9
+    A = 10
+    B = 11
+    C = 12
+    S = 13
+    V = 14
+    VFC = 15
 
     def __init__(self):
         self.id2texture = {
@@ -70,7 +77,14 @@ class Texture:
             Texture.FlickHL: pygame.image.load("./resources/texture/Flick2HL.png"),
             Texture.Hold: pygame.image.load("./resources/texture/Hold2.png"),
             Texture.Line: pygame.image.load("./resources/texture/line.png"),
-            Texture.EvalImg: Eval()
+            Texture.EvalImg: Eval(),
+            Texture.Phi: pygame.image.load("./resources/texture/phi.png"),
+            Texture.A: pygame.image.load("./resources/texture/a.png"),
+            Texture.B: pygame.image.load("./resources/texture/b.png"),
+            Texture.C: pygame.image.load("./resources/texture/c.png"),
+            Texture.S: pygame.image.load("./resources/texture/s.png"),
+            Texture.V: pygame.image.load("./resources/texture/v.png"),
+            Texture.VFC: pygame.image.load("./resources/texture/vfc.png"),
         }
 
         for key in self.id2texture:

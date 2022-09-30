@@ -6,5 +6,5 @@
 
 import userplay
 
-userplay.run("../downloaded_beatmap/Phigros Ending.zip", 0)
+userplay.run("../downloaded_beatmap/Corruption.zip", 0)
 

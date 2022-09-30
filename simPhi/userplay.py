@@ -214,6 +214,7 @@ def run(beatmap_path, skip=0):
                     x, y, eval_string = block.split(' ')
                     x, y = float(x), float(y)
                     evalPainter.add_note(x, y, eval_string)
+                    print(x, y, eval_string)
 
             respond = core.read_server()[:-2]
             # print(c.Fore.YELLOW, respond)
@@ -361,18 +362,20 @@ def run(beatmap_path, skip=0):
                 background_clear = pygame.transform.smoothscale(pygame.image.load(core.IMAGE),
                                                                 (core.WIDTH * 0.4, core.HEIGHT * 0.5))
                 t2x = easing.code2FuncDict[4](0, core.END_DURATION_2, core.WIDTH / 2, 0)
-                phi_image = pygame.image.load("./resources/texture/phi.png")
-                score_text = font40.render("1000000", True, (255, 255, 255))
+                core.send_to_server("ei")
+
+                eval_image = pygame.image.load(f"./resources/texture/{core.read_server()[:-1]}.png")
+                score_text = font40.render(f"{core.score}".rjust(7, "0"), True, (255, 255, 255))
 
                 perfect_text = font20.render("Perfect", True, (255, 255, 255))
                 good_text = font20.render("Good", True, (255, 255, 255))
                 bad_text = font20.render("Bad", True, (255, 255, 255))
                 miss_text = font20.render("Miss", True, (255, 255, 255))
 
-                perfect_num_text = font20.render(f"{core.combo}", True, (255, 255, 255))
-                good_num_text = font20.render("0", True, (255, 255, 255))
-                bad_num_text = font20.render("0", True, (255, 255, 255))
-                miss_num_text = font20.render("0", True, (255, 255, 255))
+                perfect_num_text = font20.render(f"{core.perfect_num}", True, (255, 255, 255))
+                good_num_text = font20.render(f"{core.good_num}", True, (255, 255, 255))
+                bad_num_text = font20.render(f"{core.bad_num}", True, (255, 255, 255))
+                miss_num_text = font20.render(f"{core.miss_num}", True, (255, 255, 255))
 
                 pygame.mixer.music.load("./resources/audio/GameOver.wav")
                 pygame.mixer.music.play(-1, fade_ms=200)
@@ -391,8 +394,8 @@ def run(beatmap_path, skip=0):
             delta_y = 90 * passed / 1
 
             combo_text = font30.render("COMBO", True, (255, 255, 255))
-            combo_num_text = font40.render(str(note_num), True, (255, 255, 255))
-            score_text = font30.render(str(int(note_num / core.NOTE_NUM * 1000000)).rjust(7, '0'), True,
+            combo_num_text = font40.render(str(core.combo), True, (255, 255, 255))
+            score_text = font30.render(str(core.score).rjust(7, '0'), True,
                                        (255, 255, 255))
             fps_text = font25.render(str(int(clock.get_fps())).rjust(3, "0"), True, (255, 255, 255))
             offset_text = font20.render(f"OFFSET={core.OFFSET}", True, (255, 255, 255))
@@ -469,12 +472,12 @@ def run(beatmap_path, skip=0):
                 core.WIDTH * 0.4 + 10, core.HEIGHT * 0.15 + 10,
             ))
 
-            surface.blit(phi_image, (
-                core.WIDTH * 0.57 + delta_x - 5, core.HEIGHT * 0.3 - 5 - phi_image.get_height() / 2
+            surface.blit(eval_image, (
+                core.WIDTH * 0.57 + delta_x - 5, core.HEIGHT * 0.3 - 5 - eval_image.get_height() / 2
             ))
 
             surface.blit(score_text, (
-                core.WIDTH * 0.57 + delta_x + 8 + phi_image.get_width(),
+                core.WIDTH * 0.57 + delta_x + 8 + eval_image.get_width(),
                 core.HEIGHT * 0.3 - 5 - score_text.get_height() / 2
             ))
 
