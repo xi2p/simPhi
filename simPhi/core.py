@@ -151,6 +151,7 @@ miss_num = 0
 bad_num = 0
 score = 0
 combo = 0
+max_combo = 0
 
 host = 'localhost'
 port = 1222
@@ -164,11 +165,12 @@ def read_server():
     string = ""
     while "$" not in string:
         string += client.recv(1).decode()
+    # print(string)
     return string
 
 
-AUTO_BOOT_SERVER = False
-# AUTO_BOOT_SERVER = True
+# AUTO_BOOT_SERVER = False
+AUTO_BOOT_SERVER = True
 
 if AUTO_BOOT_SERVER:
     try:

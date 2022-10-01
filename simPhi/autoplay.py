@@ -128,7 +128,7 @@ def run(beatmap_path, skip=0):
             core.send_to_server(f"gc {beat}")
             respond = core.read_server()[:-2]
             # print(c.Fore.RED, respond)
-            
+
             if respond:
                 respond = respond.split("|")
 
@@ -193,12 +193,14 @@ def run(beatmap_path, skip=0):
                     else:
                         core.TAP_SOUND.play()
                     note_num += 1
-                    
+
             respond = core.read_server()[:-2]
-            
+
             if respond:
                 respond = respond.split("|")
-                core.score, core.perfect_num, core.good_num, core.bad_num, core.miss_num, core.combo = map(int, respond)
+                core.score, \
+                    core.perfect_num, core.good_num, core.bad_num, core.miss_num, \
+                    core.combo, core.max_combo = map(int, respond)
 
             evalPainter.blit(surface)
 
@@ -208,7 +210,7 @@ def run(beatmap_path, skip=0):
 
             combo_text = font30.render("COMBO", True, (255, 255, 255))
             combo_num_text = font40.render(str(core.combo), True, (255, 255, 255))
-            score_text = font30.render(str(core.score).rjust(7, '0'), True,(255, 255, 255))
+            score_text = font30.render(str(core.score).rjust(7, '0'), True, (255, 255, 255))
             fps_text = font25.render(str(int(clock.get_fps())).rjust(3, "0"), True, (255, 255, 255))
             offset_text = font20.render(f"OFFSET={core.OFFSET}", True, (255, 255, 255))
 
@@ -326,6 +328,7 @@ def run(beatmap_path, skip=0):
                 t2x = easing.code2FuncDict[4](0, core.END_DURATION_2, core.WIDTH / 2, 0)
                 phi_image = pygame.image.load("./resources/texture/phi.png")
                 score_text = font40.render("1000000", True, (255, 255, 255))
+                max_combo_text = font20.render(f"max combo: {core.max_combo}", True, (255, 255, 255))
 
                 perfect_text = font20.render("Perfect", True, (255, 255, 255))
                 good_text = font20.render("Good", True, (255, 255, 255))
@@ -357,6 +360,7 @@ def run(beatmap_path, skip=0):
             combo_num_text = font40.render(str(note_num), True, (255, 255, 255))
             score_text = font30.render(str(int(note_num / core.NOTE_NUM * 1000000)).rjust(7, '0'), True,
                                        (255, 255, 255))
+
             fps_text = font25.render(str(int(clock.get_fps())).rjust(3, "0"), True, (255, 255, 255))
             offset_text = font20.render(f"OFFSET={core.OFFSET}", True, (255, 255, 255))
 
@@ -438,7 +442,12 @@ def run(beatmap_path, skip=0):
 
             surface.blit(score_text, (
                 core.WIDTH * 0.57 + delta_x + 8 + phi_image.get_width(),
-                core.HEIGHT * 0.3 - 5 - score_text.get_height() / 2
+                core.HEIGHT * 0.3 - 5 - score_text.get_height() / 2 - 10
+            ))
+
+            surface.blit(max_combo_text, (
+                core.WIDTH * 0.57 + delta_x + 8 + phi_image.get_width(),
+                core.HEIGHT * 0.3 - 5 - max_combo_text.get_height() / 2 + 25
             ))
 
             surface.blit(perfect_text, (

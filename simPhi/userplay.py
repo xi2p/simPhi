@@ -86,7 +86,7 @@ def run(beatmap_path, skip=0):
     respond = core.read_server()[:-2]
     respond = core.read_server()[:-2]
     respond = respond.split("|")
-    core.score, core.perfect_num, core.good_num, core.bad_num, core.miss_num, core.combo = map(int, respond)
+    core.score, core.perfect_num, core.good_num, core.bad_num, core.miss_num, core.combo, core.max_combo = map(int, respond)
 
     # ---------- GAME START ----------
 
@@ -181,7 +181,7 @@ def run(beatmap_path, skip=0):
                     x, y, eval_string = block.split(' ')
                     x, y = float(x), float(y)
                     evalPainter.add_note(x, y, eval_string)
-                    print(x, y, eval_string)
+                    # print(x, y, eval_string)
 
             respond = core.read_server()[:-2]
             # print(c.Fore.YELLOW, respond)
@@ -203,7 +203,7 @@ def run(beatmap_path, skip=0):
 
             if respond:
                 respond = respond.split("|")
-                core.score, core.perfect_num, core.good_num, core.bad_num, core.miss_num, core.combo = map(int, respond)
+                core.score, core.perfect_num, core.good_num, core.bad_num, core.miss_num, core.combo, core.max_combo = map(int, respond)
 
             evalPainter.blit(surface)
 
@@ -333,6 +333,7 @@ def run(beatmap_path, skip=0):
 
                 eval_image = pygame.image.load(f"./resources/texture/{core.read_server()[:-1]}.png")
                 score_text = font40.render(f"{core.score}".rjust(7, "0"), True, (255, 255, 255))
+                max_combo_text = font20.render(f"max combo: {core.max_combo}", True, (255, 255, 255))
 
                 perfect_text = font20.render("Perfect", True, (255, 255, 255))
                 good_text = font20.render("Good", True, (255, 255, 255))
@@ -367,7 +368,7 @@ def run(beatmap_path, skip=0):
             fps_text = font25.render(str(int(clock.get_fps())).rjust(3, "0"), True, (255, 255, 255))
             offset_text = font20.render(f"OFFSET={core.OFFSET}", True, (255, 255, 255))
 
-            if note_num >= 3:
+            if core.combo >= 3:
                 surface.blit(combo_text, (core.WIDTH / 2 - combo_text.get_width() / 2, 40 - delta_y))
                 surface.blit(combo_num_text, (core.WIDTH / 2 - combo_num_text.get_width() / 2, 0 - delta_y))
 
@@ -445,7 +446,12 @@ def run(beatmap_path, skip=0):
 
             surface.blit(score_text, (
                 core.WIDTH * 0.57 + delta_x + 8 + eval_image.get_width(),
-                core.HEIGHT * 0.3 - 5 - score_text.get_height() / 2
+                core.HEIGHT * 0.3 - 5 - score_text.get_height() / 2 - 10
+            ))
+
+            surface.blit(max_combo_text, (
+                core.WIDTH * 0.57 + delta_x + 8 + eval_image.get_width(),
+                core.HEIGHT * 0.3 - 5 - max_combo_text.get_height() / 2 + 25
             ))
 
             surface.blit(perfect_text, (
