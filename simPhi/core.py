@@ -20,6 +20,7 @@ pygame.mixer.init()
 class Eval:
     GOOD = '0'
     PERFECT = '1'
+    BAD = "2"
 
     def __init__(self):
         self.goods = [
@@ -158,6 +159,7 @@ port = 1222
 
 
 def send_to_server(msg: str):
+    # print("-> ",msg)
     client.send((msg + "\n").encode())
 
 
@@ -165,12 +167,12 @@ def read_server():
     string = ""
     while "$" not in string:
         string += client.recv(1).decode()
-    # print(string)
+    # print("<-", string)
     return string
 
 
-# AUTO_BOOT_SERVER = False
-AUTO_BOOT_SERVER = True
+AUTO_BOOT_SERVER = False
+# AUTO_BOOT_SERVER = True
 
 if AUTO_BOOT_SERVER:
     try:

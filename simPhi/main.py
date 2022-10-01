@@ -6,5 +6,5 @@
 
 import userplay
 
-userplay.run("../downloaded_beatmap/Arcane Eden", 0)
+userplay.run("../downloaded_beatmap/Sigma(Haocore Mix).15.zip", 0)
 

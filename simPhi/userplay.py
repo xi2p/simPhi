@@ -85,6 +85,7 @@ def run(beatmap_path, skip=0):
     respond = core.read_server()[:-2]
     respond = core.read_server()[:-2]
     respond = core.read_server()[:-2]
+    respond = core.read_server()[:-2]
     respond = respond.split("|")
     core.score, core.perfect_num, core.good_num, core.bad_num, core.miss_num, core.combo, core.max_combo = map(int, respond)
 
@@ -146,6 +147,40 @@ def run(beatmap_path, skip=0):
                 for block in respond:
                     # print(c.Fore.CYAN, block)
                     if block[0] != "4":
+                        _, x1, y1, x2, y2, x3, y3, x4, y4, r, g, b, alpha = map(float, block.split(" "))
+                        pygame.draw.polygon(surface,
+                                            (r, g, b, alpha), [
+                                                (x1, y1),
+                                                (x2, y2),
+                                                (x3, y3),
+                                                (x4, y4),
+                                            ])
+                    elif block[0] == "4":
+                        _, x1, y1, x2, y2, x3, y3, x4, y4, x5, x6, x7, x8, y5, y6, y7, y8, r, g, b, alpha = \
+                            map(float, block.split(" "))
+
+                        pygame.draw.polygon(surface,
+                                            (r, g, b, alpha), [
+                                                (x1, y1),
+                                                (x2, y2),
+                                                (x3, y3),
+                                                (x4, y4),
+                                            ])
+                        pygame.draw.polygon(surface,
+                                            (r, g, b, alpha), [
+                                                (x5, y5),
+                                                (x6, y6),
+                                                (x7, y7),
+                                                (x8, y8),
+                                            ])
+
+            # 这一遍是绘制bad特效
+            respond = core.read_server()[:-2]
+
+            if respond:
+                respond = respond.split("|")
+                for block in respond:
+                    if block[0] == "1":
                         _, x1, y1, x2, y2, x3, y3, x4, y4, r, g, b, alpha = map(float, block.split(" "))
                         pygame.draw.polygon(surface,
                                             (r, g, b, alpha), [
