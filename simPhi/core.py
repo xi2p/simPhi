@@ -111,19 +111,8 @@ DEBUG = True
 NO_CACHE = False
 ENABLE_SOUND = True
 
-DEBUG_K = 1
-DEBUG_N = 1
-
-LINE_LENGTH = 4000
 WIDTH = 854
 HEIGHT = 481
-
-NOTE_WIDTH = 110
-NOTE_HEIGHT = 12
-NOTE_R = (NOTE_HEIGHT ** 2 + NOTE_WIDTH ** 2) ** 0.5 / 2
-NOTE_THETA = math.degrees(math.atan(NOTE_HEIGHT/NOTE_WIDTH))
-
-BAR_WIDTH = 22
 
 TAP_SOUND = pygame.mixer.Sound("./resources/audio/tap.wav")
 DRAG_SOUND = pygame.mixer.Sound("./resources/audio/drag.wav")

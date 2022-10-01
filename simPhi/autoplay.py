@@ -63,39 +63,6 @@ def run(beatmap_path, skip=0):
         core.NOTE_NUM = 1
         note_num = 1
 
-    for jl in core.judge_line_list:
-
-        note_bin = []
-        for note in jl.not_holds:
-            if note.at < beat:
-                note_bin.append(note)
-            else:
-                break
-        for note in note_bin:
-            jl.not_holds.remove(note)
-            if note in jl.above1:
-                jl.above1.remove(note)
-            else:
-                jl.above2.remove(note)
-            if not note.fake:
-                note_num += 1
-
-        note_bin = []
-        for note in jl.holds:
-            if note.end < beat:
-                note_bin.append(note)
-            if note.at <= beat and (time.time() - note.last_eval_time >= 0.2):
-                note.last_eval_time = time.time()
-
-        for note in note_bin:
-            jl.holds.remove(note)
-            if note in jl.above1:
-                jl.above1.remove(note)
-            else:
-                jl.above2.remove(note)
-            if not note.fake:
-                note_num += 1
-
     # ---------- GAME INIT ----------
 
     # ---------- GAME SCENE ----------

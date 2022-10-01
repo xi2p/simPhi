@@ -1,4 +1,5 @@
 import csv
+import gc
 import json.decoder
 import shutil
 import core
@@ -124,6 +125,9 @@ def load_rpe(rpe_path):
                     _note.highlight = True
             temp_notes = [note]
             temp_time = note.at
+
+    del core.judge_line_list        # 引入了Java后端，那么这个变量就没用了
+    gc.collect()
 
 
 # def load_pec(dir_path):
