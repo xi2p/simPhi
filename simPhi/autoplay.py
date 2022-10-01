@@ -66,7 +66,7 @@ def run(beatmap_path, skip=0):
     # ---------- GAME INIT ----------
 
     # ---------- GAME SCENE ----------
-
+    SELECT = -1
     PREPARE = 0
     PLAYING = 1
     END_1 = 2
@@ -87,7 +87,7 @@ def run(beatmap_path, skip=0):
     respond = core.read_server()[:-2]
     respond = core.read_server()[:-2]
     respond = respond.split("|")
-    core.score, core.perfect_num, core.good_num, core.bad_num, core.miss_num, core.combo = map(int, respond)
+    core.score, core.perfect_num, core.good_num, core.bad_num, core.miss_num, core.combo, core.max_combo = map(int, respond)
 
     # ---------- GAME START ----------
 
@@ -102,6 +102,9 @@ def run(beatmap_path, skip=0):
                     sys.exit(0)
                 elif event.type == pygame.KEYDOWN:
                     print(event)
+                elif event.type == pygame.MOUSEWHEEL:
+                    print(event.x, event.y, event.flipped, event)
+                    core.OFFSET += event.y * 25
 
             # ---------- EVENT RESPOND ----------
 
@@ -170,41 +173,6 @@ def run(beatmap_path, skip=0):
                                                 (x7, y7),
                                                 (x8, y8),
                                             ])
-
-            respond = core.read_server()[:-2]
-
-            if respond:
-                respond = respond.split("|")
-                for block in respond:
-                    # print(c.Fore.CYAN, block)
-                    if block[0] != "4":
-                        _, x1, y1, x2, y2, x3, y3, x4, y4, r, g, b, alpha = map(float, block.split(" "))
-                        pygame.draw.polygon(surface,
-                                            (r, g, b, alpha), [
-                                                (x1, y1),
-                                                (x2, y2),
-                                                (x3, y3),
-                                                (x4, y4),
-                                            ])
-                    elif block[0] == "4":
-                        _, x1, y1, x2, y2, x3, y3, x4, y4, x5, x6, x7, x8, y5, y6, y7, y8, r, g, b, alpha = \
-                            map(float, block.split(" "))
-
-                        pygame.draw.polygon(surface,
-                                            (r, g, b, alpha), [
-                                                (x1, y1),
-                                                (x2, y2),
-                                                (x3, y3),
-                                                (x4, y4),
-                                            ])
-                        pygame.draw.polygon(surface,
-                                            (r, g, b, alpha), [
-                                                (x5, y5),
-                                                (x6, y6),
-                                                (x7, y7),
-                                                (x8, y8),
-                                            ])
-
 
             respond = core.read_server()[:-2]
             # print(c.Fore.GREEN, respond)
@@ -364,7 +332,7 @@ def run(beatmap_path, skip=0):
                 t2x = easing.code2FuncDict[4](0, core.END_DURATION_2, core.WIDTH / 2, 0)
                 phi_image = pygame.image.load("./resources/texture/phi.png")
                 score_text = font40.render("1000000", True, (255, 255, 255))
-                max_combo_text = font20.render(f"max combo: {core.max_combo}", True, (255, 255, 255))
+                max_combo_text = font20.render(f"ALL PERFECT", True, (240, 10, 100))
 
                 perfect_text = font20.render("Perfect", True, (255, 255, 255))
                 good_text = font20.render("Good", True, (255, 255, 255))
@@ -554,4 +522,4 @@ def run(beatmap_path, skip=0):
 
 
 if __name__ == '__main__':
-    run("../downloaded_beatmap/Phigros Theme(offset=50ms).zip", 0)
+    run("../downloaded_beatmap/ねぇねぇねぇ(3).zip", 0)

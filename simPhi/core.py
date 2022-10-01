@@ -144,6 +144,8 @@ PREPARE_DURATION = 3
 END_DURATION_1 = 3
 END_DURATION_2 = 0.8
 
+beatmap_path = ''
+
 judge_line_list = []
 
 perfect_num = 0
@@ -171,8 +173,8 @@ def read_server():
     return string
 
 
-AUTO_BOOT_SERVER = False
-# AUTO_BOOT_SERVER = True
+# AUTO_BOOT_SERVER = False
+AUTO_BOOT_SERVER = True
 
 if AUTO_BOOT_SERVER:
     try:
