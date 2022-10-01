@@ -557,4 +557,5 @@ def run(beatmap_path, skip=0):
 
 
 if __name__ == '__main__':
-    run("../downloaded_beatmap/Phigros Theme(offset=50ms).zip", 0)
+    run(sys.argv[1], 0)
+    # run("../downloaded_beatmap/Phigros Theme(offset=50ms).zip", 0)
