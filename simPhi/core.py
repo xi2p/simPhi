@@ -169,12 +169,12 @@ def read_server():
     string = ""
     while "$" not in string:
         string += client.recv(1).decode()
-    # print("<-", string)
+    print("<-", string)
     return string
 
 
-# AUTO_BOOT_SERVER = False
-AUTO_BOOT_SERVER = True
+AUTO_BOOT_SERVER = False
+# AUTO_BOOT_SERVER = True
 
 if AUTO_BOOT_SERVER:
     try:

@@ -235,7 +235,6 @@ def convert(pec_path, rpe_path):
                 float(pec_file.readline().strip().split(" ")[-1])
             rpe_chart["judgeLineList"][int(blocks[1])]["numOfNotes"] += 1
 
-
         elif blocks[0] == "n2":
             note_list[int(blocks[1])].append(
                 {
@@ -259,7 +258,6 @@ def convert(pec_path, rpe_path):
                 float(pec_file.readline().strip().split(" ")[-1])
             rpe_chart["judgeLineList"][int(blocks[1])]["numOfNotes"] += 1
 
-
         elif blocks[0] == "n3":
             note_list[int(blocks[1])].append(
                 {
@@ -282,7 +280,6 @@ def convert(pec_path, rpe_path):
                 float(pec_file.readline().strip().split(" ")[-1])
             rpe_chart["judgeLineList"][int(blocks[1])]["numOfNotes"] += 1
 
-
         elif blocks[0] == "n4":
             note_list[int(blocks[1])].append(
                 {
@@ -304,7 +301,6 @@ def convert(pec_path, rpe_path):
             note_list[int(blocks[1])][-1]["size"] = \
                 float(pec_file.readline().strip().split(" ")[-1])
             rpe_chart["judgeLineList"][int(blocks[1])]["numOfNotes"] += 1
-
 
         line = pec_file.readline()
 

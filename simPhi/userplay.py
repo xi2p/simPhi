@@ -1,3 +1,5 @@
+import random
+
 from PIL import Image, ImageFilter, ImageEnhance
 import core
 import pygame
@@ -7,9 +9,11 @@ import data
 import easing
 import element
 import tinytag
+import pandas as pd
 
 
 def run(beatmap_path, skip=0):
+    # df = pd.DataFrame(columns=['eval num', 'audio num'])
     core.MODE = "userplay"
     pygame.init()
 
@@ -97,6 +101,9 @@ def run(beatmap_path, skip=0):
             for event in pygame.event.get():
 
                 if event.type == pygame.QUIT:
+                    # file_name = f"{random.randint(10000, 99999)}.csv"
+                    # df.to_csv(file_name)
+                    # print(f"运行结果保存在 {file_name}")
                     if core.AUTO_BOOT_SERVER:
                         core.send_to_server("shutdown")
                     sys.exit(0)
@@ -212,6 +219,7 @@ def run(beatmap_path, skip=0):
 
             respond = core.read_server()[:-2]
             # print(c.Fore.GREEN, respond)
+
             if respond:
                 respond = respond.split("|")
                 for block in respond:
@@ -219,6 +227,8 @@ def run(beatmap_path, skip=0):
                     x, y = float(x), float(y)
                     evalPainter.add_note(x, y, eval_string)
                     # print(x, y, eval_string)
+
+            # audio_num = 0
 
             respond = core.read_server()[:-2]
             # print(c.Fore.YELLOW, respond)
@@ -234,7 +244,9 @@ def run(beatmap_path, skip=0):
                         core.FLICK_SOUND.play()
                     else:
                         core.TAP_SOUND.play()
-                    note_num += 1
+                    # audio_num += 1
+
+            # df.loc[beat] = [len(evalPainter.notes_time_eval), audio_num]
 
             respond = core.read_server()[:-2]
 
@@ -289,6 +301,9 @@ def run(beatmap_path, skip=0):
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
+                    # file_name = f"{random.randint(10000, 99999)}.csv"
+                    # df.to_csv(file_name)
+                    # print(f"运行结果保存在 {file_name}")
                     if core.AUTO_BOOT_SERVER:
                         core.send_to_server("shutdown")
                     sys.exit(0)
@@ -355,6 +370,9 @@ def run(beatmap_path, skip=0):
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
+                    # file_name = f"{random.randint(10000, 99999)}.csv"
+                    # df.to_csv(file_name)
+                    # print(f"运行结果保存在 {file_name}")
                     if core.AUTO_BOOT_SERVER:
                         core.send_to_server("shutdown")
                     sys.exit(0)
@@ -440,6 +458,9 @@ def run(beatmap_path, skip=0):
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
+                    # file_name = f"{random.randint(10000, 99999)}.csv"
+                    # df.to_csv(file_name)
+                    # print(f"运行结果保存在 {file_name}")
                     if core.AUTO_BOOT_SERVER:
                         core.send_to_server("shutdown")
                     sys.exit(0)

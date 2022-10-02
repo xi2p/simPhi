@@ -149,10 +149,10 @@ def load_zip(zip_dir):
     print("reading info file ...    ", end='')
     # 读取 info, 获取铺面文件路径
     chart = ''
-    song: str
-    picture: str
+    song = ''
+    picture = ''
     level = "Unknown. ?"
-    name: str
+    name = ''
 
     if os.path.exists("./cache/temp/info.txt"):
         try:
@@ -224,17 +224,20 @@ def load_zip(zip_dir):
                 name = values[6]
                 level = values[7]
 
-    else:
-        # raise FileNotFoundError(
-        #     "Unsupported pack format: info.txt or info.csv is required."
-        # )
+    if not picture:
         for file in os.listdir("./cache/temp"):
             if file.split(".")[-1].lower() in ["jpg", "jpeg", "png", "bmp"]:
                 picture = file
-            elif file.split(".")[-1].lower() in ["json", "pec"]:
+
+    if not name:
+        for file in os.listdir("./cache/temp"):
+            if file.split(".")[-1].lower() in ["json", "pec"]:
                 chart = file
                 name = '.'.join(file.split(".")[:-1])
-            elif file.split(".")[-1].lower() in ["mp3", "ogg", "wav", "aac"]:
+
+    if not song:
+        for file in os.listdir("./cache/temp"):
+            if file.split(".")[-1].lower() in ["mp3", "ogg", "wav", "aac"]:
                 song = file
 
     print("done")

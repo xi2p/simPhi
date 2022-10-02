@@ -38,8 +38,19 @@ def convert(json_path, rpe_path):
     # 遍历
     count = 0
     for judgeline in file_json["judgeLineList"]:
-        rpe["judgeLineList"].append({"Group": 0, "Name": "Untitled", "Texture": "line.png", "eventLayers": [
-            {"alphaEvents": [], "moveXEvents": [], "moveYEvents": [], "rotateEvents": [], "speedEvents": []}]})
+        rpe["judgeLineList"].append(
+            {"Group": 0,
+             "Name": "Untitled",
+             "Texture": "line.png",
+             "eventLayers": [
+                 {"alphaEvents": [],
+                  "moveXEvents": [],
+                  "moveYEvents": [],
+                  "rotateEvents": [],
+                  "speedEvents": []
+                  }]
+             }
+        )
         # 判定线不透明度
         for i in judgeline["judgeLineDisappearEvents"]:
             rpe["judgeLineList"][count]["eventLayers"][0]["alphaEvents"].append(
@@ -150,7 +161,10 @@ def convert(json_path, rpe_path):
                         "yOffset": 0.0
                     }
                 )
-            for i in judgeline["notesBelow"]:
+
+        # 原作者在这里犯了一个很傻的错误！
+        # 这边的缩进多了一个导致note大量重复！
+        for i in judgeline["notesBelow"]:
                 if (i["type"] == 1):
                     rpe["judgeLineList"][count]["notes"].append(
                         {
