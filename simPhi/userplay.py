@@ -52,7 +52,6 @@ def run(beatmap_path, skip=0):
     # ---------- GAME INIT ----------
 
     beat = core.BeatObject.get_value(skip / 60)
-    core.OFFSET -= 175
     note_num = 0
     duration = tinytag.TinyTag.get(core.SONG).duration
 
@@ -98,7 +97,8 @@ def run(beatmap_path, skip=0):
             for event in pygame.event.get():
 
                 if event.type == pygame.QUIT:
-                    core.send_to_server("shutdown")
+                    if core.AUTO_BOOT_SERVER:
+                        core.send_to_server("shutdown")
                     sys.exit(0)
                 elif event.type == pygame.KEYDOWN:
                     # command format: pk (1 if down else 0) scancode beat
@@ -287,7 +287,8 @@ def run(beatmap_path, skip=0):
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
-                    core.send_to_server("shutdown")
+                    if core.AUTO_BOOT_SERVER:
+                        core.send_to_server("shutdown")
                     sys.exit(0)
 
             # ---------- EVENT RESPOND ----------
@@ -352,7 +353,8 @@ def run(beatmap_path, skip=0):
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
-                    core.send_to_server("shutdown")
+                    if core.AUTO_BOOT_SERVER:
+                        core.send_to_server("shutdown")
                     sys.exit(0)
 
             # ---------- EVENT RESPOND ----------
@@ -436,7 +438,8 @@ def run(beatmap_path, skip=0):
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
-                    core.send_to_server("shutdown")
+                    if core.AUTO_BOOT_SERVER:
+                        core.send_to_server("shutdown")
                     sys.exit(0)
 
             # ---------- EVENT RESPOND ----------
@@ -552,10 +555,14 @@ def run(beatmap_path, skip=0):
             clock.tick(120)
 
             # ---------- REFRESH ----------
-
-    core.send_to_server("shutdown")
+    
+    if core.AUTO_BOOT_SERVER:
+        core.send_to_server("shutdown")
 
 
 if __name__ == '__main__':
-    run(sys.argv[1], 0)
+    if len(sys.argv) == 3:
+        run(sys.argv[1], int(sys.argv[2]))
+    else:
+        run(sys.argv[1], 0)
     # run("../downloaded_beatmap/Phigros Theme(offset=50ms).zip", 0)

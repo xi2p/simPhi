@@ -10,6 +10,7 @@ from json import load
 import zipfile
 import pec2rpe
 import hashlib
+import json2rpe
 
 
 def list2beat(_list):
@@ -317,16 +318,19 @@ def load_zip(zip_dir):
         print("decoding chart file ...    ", end='')
 
         try:
-            # 尝试用两种格式去加载
+            # 尝试用三种格式去加载
             load_rpe(f"./cache/temp/{chart}")
+            print("RPE FORMAT DETECTED")
 
             # rpe 解析成功
             shutil.copy(f"./cache/temp/{chart}", f"./cache/{md5}/chart.json")
 
-        except json.decoder.JSONDecodeError:
+        except:
             # 不是rpe格式
             try:
                 pec2rpe.convert(f"./cache/temp/{chart}", "./cache/chart.json")
+                print("PEC FORMAT DETECTED")
+                core.OFFSET -= 175
                 # pec 解析成功
 
                 shutil.copy("./cache/chart.json", f"./cache/{md5}/chart.json")
@@ -345,10 +349,32 @@ def load_zip(zip_dir):
 
                 load_rpe(f"./cache/{md5}/chart.json")
 
-            except ValueError:
-                raise ValueError(
-                    "Unsupported chart format."
-                )
+            except:
+                try:
+                    json2rpe.convert(f"./cache/temp/{chart}", "./cache/chart.json")
+                    print("JSON FORMAT DETECTED")
+                    # json 解析成功
+
+                    shutil.copy("./cache/chart.json", f"./cache/{md5}/chart.json")
+
+                    # 补全信息
+                    with open(f"./cache/{md5}/chart.json", "r", encoding="utf-8") as f:
+                        chart_json = json.load(f)
+
+                    chart_json["META"]["level"] = level
+                    chart_json["META"]["song"] = song
+                    chart_json["META"]["background"] = picture
+                    chart_json["META"]["name"] = name
+
+                    with open(f"./cache/{md5}/chart.json", "w", encoding="utf-8") as f:
+                        json.dump(chart_json, f)
+
+                    load_rpe(f"./cache/{md5}/chart.json")
+                except:
+                    raise ValueError(
+                        "Unsupported chart format."
+                    )
+                    
 
         core.SONG = f"./cache/{md5}/{song}"
         core.IMAGE = f"./cache/{md5}/{picture}"
