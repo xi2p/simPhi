@@ -100,10 +100,7 @@ def run(beatmap_path, skip=0):
                 if event.type == pygame.QUIT:
                     core.send_to_server("shutdown")
                     sys.exit(0)
-                elif event.type == pygame.KEYDOWN:
-                    print(event)
                 elif event.type == pygame.MOUSEWHEEL:
-                    print(event.x, event.y, event.flipped, event)
                     core.OFFSET += event.y * 25
 
             # ---------- EVENT RESPOND ----------

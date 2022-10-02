@@ -13,33 +13,29 @@ class JudgeLine:
         """
         初始化判定线
         """
-        self.x = 0
-        self.y = 0
-        self.angle = 0
-        self.alpha = 0
-        self.id = -1
-
-        self.x_object: T.Union[alterobj.LineXObject, None] = None
-        self.y_object: T.Union[alterobj.LineYObject, None] = None
-        self.alpha_object: T.Union[alterobj.AlphaObject, None] = None
-        self.angle_object: T.Union[alterobj.AngleObject, None] = None
-        # self.speed_object: T.Union[alterobj.LineSpeedObject, None] = None
-        self.note_y_object: T.Union[alterobj.NoteYObject, None] = None
-        # if self.speed_object:
-        #     self.notes_y_object = self.speed_object.get_y_object()
-        # else:
-        #     self.notes_y_object = alterobj.FakeNoteYObject(speed)
-        self.notes = []
-        # clean-up
-
-        self.holds = []
-        self.not_holds = []
-        self.above1 = []
-        self.above2 = []
-
-    def add_note(self, note):
-        # clean-up
-        self.notes.append(note)
+        # self.x = 0
+        # self.y = 0
+        # self.angle = 0
+        # self.alpha = 0
+        # self.id = -1
+        #
+        # self.x_object: T.Union[alterobj.LineXObject, None] = None
+        # self.y_object: T.Union[alterobj.LineYObject, None] = None
+        # self.alpha_object: T.Union[alterobj.AlphaObject, None] = None
+        # self.angle_object: T.Union[alterobj.AngleObject, None] = None
+        # # self.speed_object: T.Union[alterobj.LineSpeedObject, None] = None
+        # self.note_y_object: T.Union[alterobj.NoteYObject, None] = None
+        # # if self.speed_object:
+        # #     self.notes_y_object = self.speed_object.get_y_object()
+        # # else:
+        # #     self.notes_y_object = alterobj.FakeNoteYObject(speed)
+        # self.notes = []
+        # # clean-up
+        #
+        # self.holds = []
+        # self.not_holds = []
+        # self.above1 = []
+        # self.above2 = []
 
 
 class Note:

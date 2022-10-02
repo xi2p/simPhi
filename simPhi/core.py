@@ -173,8 +173,8 @@ def read_server():
     return string
 
 
-AUTO_BOOT_SERVER = False
-# AUTO_BOOT_SERVER = True
+# AUTO_BOOT_SERVER = False
+AUTO_BOOT_SERVER = True
 
 if AUTO_BOOT_SERVER:
     try:

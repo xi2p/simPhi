@@ -105,6 +105,8 @@ def run(beatmap_path, skip=0):
                     core.send_to_server(f"pk 1 {event.scancode} {int(beat)}")
                 elif event.type == pygame.KEYUP:
                     core.send_to_server(f"pk 0 {event.scancode} {int(beat)}")
+                elif event.type == pygame.MOUSEWHEEL:
+                    core.OFFSET += event.y * 25
 
             # ---------- EVENT RESPOND ----------
 

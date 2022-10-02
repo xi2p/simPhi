@@ -47,88 +47,39 @@ def load_rpe(rpe_path):
         chart_json["BPMList"]
     )
 
-    type2note = {2: element.Hold, 1: element.Tap, 3: element.Flick, 4: element.Drag}
     x_scale = core.NOTE_X_SCALE
-    index = 0
-    for judgeline_data in chart_json["judgeLineList"]:
-        judge_line = element.JudgeLine()
-        judge_line.id = index
 
+    type2id = {2: 4, 1: 1, 3: 3, 4: 2}
+    print("reading and sending data to server ... ", end='')
+    for judgeline_data in chart_json["judgeLineList"]:
         core.send_to_server("cj")
 
-        judge_line.x_object = alterobj.LineXObject(judgeline_data["eventLayers"][0]["moveXEvents"])
-        judge_line.y_object = alterobj.LineYObject(judgeline_data["eventLayers"][0]["moveYEvents"])
-        judge_line.angle_object = alterobj.AngleObject(judgeline_data['eventLayers'][0]['rotateEvents'])
-        # judge_line.speed_object = alterobj.LineSpeedObject(judgeline_data['eventLayers'][0]['speedEvents'])
-        judge_line.alpha_object = alterobj.AlphaObject(judgeline_data['eventLayers'][0]['alphaEvents'])
-        judge_line.note_y_object = alterobj.NoteYObject(judgeline_data['eventLayers'][0]['speedEvents'])
+        alterobj.LineXObject(judgeline_data["eventLayers"][0]["moveXEvents"])
+        alterobj.LineYObject(judgeline_data["eventLayers"][0]["moveYEvents"])
+        alterobj.AngleObject(judgeline_data['eventLayers'][0]['rotateEvents'])
+        alterobj.AlphaObject(judgeline_data['eventLayers'][0]['alphaEvents'])
+        alterobj.NoteYObject(judgeline_data['eventLayers'][0]['speedEvents'])
+
         if judgeline_data.get("notes", False):
             for note_data in judgeline_data["notes"]:
                 if not note_data["isFake"]:
                     note_num += 1
                 # 2 -> Hold     1 -> Tap        3 -> Flick      4 -> Drag
-                note = type2note[note_data["type"]](
-                    judge_line,
-                    note_data["positionX"] * x_scale,
-                    list2beat(note_data["startTime"]),
-                    True if note_data["above"] == 1 else False,
-                    note_data["alpha"],
-                    list2beat(note_data["endTime"]),
-                    True if note_data["isFake"] else False
-                )
-                if note_data["type"] == 2:
-                    if note_data["startTime"] == note_data["endTime"]:
-                        print(note_data)
-                        raise ValueError(
-                            "startTime equals to endTime in Hold"
-                        )
-                note.speed = note_data["speed"]
-                judge_line.notes.append(note)
-                core.send_to_server("an " + str(note))
+                note_string = f"{type2id[note_data['type']]}" \
+                              f" {note_data['positionX'] * x_scale}" \
+                              f" {1 if (True if note_data['above'] == 1 else False) else 0}" \
+                              f" {note_data['alpha']}" \
+                              f" {list2beat(note_data['startTime'])}" \
+                              f" {list2beat(note_data['endTime'])}" \
+                              f" {1 if (True if note_data['isFake'] else False) else 0}" \
+                              f" {note_data['speed']}"
 
-            judge_line.notes.sort(key=lambda _note: [_note.at, _note.id != element.Note.HOLD])
-
-            for note in judge_line.notes:
-                if note.id == element.Note.HOLD:
-                    judge_line.holds.append(note)
-                else:
-                    judge_line.not_holds.append(note)
-
-            for note in judge_line.notes:
-                if note.above:
-                    judge_line.above1.append(note)
-                else:
-                    judge_line.above2.append(note)
-
-        core.judge_line_list.append(judge_line)
-        index += 1
+                core.send_to_server("an " + note_string)
 
     core.NOTE_NUM = note_num
 
-    # 设置 highlight 属性
-    notes = []
-    for judge_line in core.judge_line_list:
-        notes += judge_line.notes
-
-    notes.sort(key=lambda x: x.at)
-
-    temp_time = notes[0].at
-    temp_notes = []
-
-    for note in notes:
-        if note.fake:
-            note.highlight = True
-        if note.at == temp_time:
-            temp_notes.append(note)
-        else:
-            if len(temp_notes) > 1:
-                for _note in temp_notes:
-                    _note.highlight = True
-            temp_notes = [note]
-            temp_time = note.at
-
-    del core.judge_line_list        # 引入了Java后端，那么这个变量就没用了
     gc.collect()
+    print('done')
 
 
 # def load_pec(dir_path):
@@ -374,7 +325,6 @@ def load_zip(zip_dir):
                     raise ValueError(
                         "Unsupported chart format."
                     )
-                    
 
         core.SONG = f"./cache/{md5}/{song}"
         core.IMAGE = f"./cache/{md5}/{picture}"
@@ -391,6 +341,7 @@ def load_beatmap(path):
         load_dir(path)
     else:
         load_zip(path)
+
 
 # todo: 支持官铺
 # def load_json(json_path):
