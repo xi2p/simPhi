@@ -1,5 +1,3 @@
-import random
-
 from PIL import Image, ImageFilter, ImageEnhance
 import core
 import pygame
@@ -9,7 +7,6 @@ import data
 import easing
 import element
 import tinytag
-import pandas as pd
 
 
 def run(beatmap_path, skip=0):
