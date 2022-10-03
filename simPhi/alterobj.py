@@ -63,7 +63,7 @@ class BeatObject:
     """
 
     def __init__(self, events_json):
-        # fixme: 不支持变速
+        # TODO: 支持变速
         self.value = 0
 
         # 事件列表，存储了self.value的变化事件
@@ -85,15 +85,8 @@ class BeatObject:
 
             # 代码执行到这里，说明这个event需要处理
             if event.end_beat < beat:
-                # 理论上来讲这个event已经执行完毕
-                # 但是Python的运行效率不可恭维
-                # fixme: 求求大牛救救Python吧，运行速度慢的要死啊
-                # todo: 用c++重构程序，或者设计 C-API
-                # 我们要给这个event一个交代，即要让她的目的达成
                 self.value = event.target
             else:
-                # 这个event需要被执行，且没执行完
-                # 那就让他执行呗，B话这么多的 [流汗]
                 self.value = event.calculate(beat)
 
         return self.value

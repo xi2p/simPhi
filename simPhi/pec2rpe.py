@@ -39,7 +39,6 @@ def convert(pec_path, rpe_path):
     rpe_chart = {
         "BPMList": [],
         "META": {
-            # todo: 读取info.txt/info.csv来补充缺省的信息
             "RPEVersion": 100,
             "background": "Unknown.jpg",
             "charter": "Unknown",

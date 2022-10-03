@@ -17,9 +17,6 @@ def list2beat(_list):
     return _list[0] + _list[1] / _list[2]
 
 
-# todo: 支持 formatVersion3 - example: PUPA.json
-
-
 def load_rpe(rpe_path):
     backslash = "\\"
     core.send_to_server(f"init {os.path.realpath('resources/audio/tap.wav').replace(backslash, '/')} "
@@ -345,16 +342,6 @@ def load_beatmap(path):
     else:
         load_zip(path)
 
-
-# todo: 支持官铺
-# def load_json(json_path):
-#     _id = random.randint(10000000, 99999999)
-#     print(f"cache id: {_id}")
-#     for file in os.listdir("./cache"):
-#         if file.endswith(".json") and file.startswith("cache_"):
-#             os.remove(f"./cache/{file}")
-#     json2rpe.convert(json_path, f"./cache/cache_{_id}.json")
-#     load_rpe(f"./cache/cache_{_id}.json")
 
 if __name__ == '__main__':
     # load_dir("resources/56769032")
