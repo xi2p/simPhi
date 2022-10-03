@@ -4,6 +4,7 @@ public class Hold extends Note{
     double fullLength;
     double duration;
     double length = 0.0;
+
     @Override
     public void upgrade(double beat) {
         // 更新此note的中心点坐标
@@ -89,8 +90,8 @@ public class Hold extends Note{
         y8 = yInSurface - _r * Math.sin(_angle1);
 
 //        double alpha = judgeline.alpha;
-        double alpha = 255.0;
-        // double alpha = (lastEvalTime == -1) ? 255 : 100;
+//        double alpha = 255.0;
+        double alpha = (miss) ? 122 : 255;
         return "%d %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f|".formatted(
                 type, x1, y1, x2, y2, x3, y3, x4, y4, x5, x6, x7, x8, y5, y6, y7, y8, r, g, b, alpha
         );
@@ -103,4 +104,6 @@ public class Hold extends Note{
         duration = end - at;
 
     }
+
+
 }

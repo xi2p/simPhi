@@ -1,6 +1,6 @@
 package org.xi2p;
 
-public class Note {
+public class Note{
     public Judgeline judgeline;
     public int type;
     public double x;
@@ -16,7 +16,8 @@ public class Note {
     public long id = -1;
     double total_y;
 
-
+    Evaluation evaluation = null;
+    boolean miss = false;
     public long lastEvalTime = -1;
 
     public Note(Judgeline judgeline, int type, double x, double at, double end, Boolean above, double alpha, Boolean fake, double speed) {
@@ -38,11 +39,8 @@ public class Note {
 
     public void upgrade(double beat){
         // 更新此note的中心点坐标
-        if (beat > at){
-            beat = at;
-        }
 
-        double _y = (total_y - judgeline.noteYObject.getValue(beat)) * speed;
+        double _y = (total_y - judgeline.noteYObject.getValue(beat)) * (above ? 1 : -1) * speed;
         double r = Math.pow(
                 Math.pow(x, 2) + Math.pow(_y, 2), 0.5
         );
@@ -63,7 +61,7 @@ public class Note {
         }
 
         xInSurface = r * Math.cos(Math.toRadians(_angle)) + judgeline.x;
-        yInSurface = r * Math.sin(Math.toRadians(_angle)) * (above ? -1 : 1) + judgeline.y;
+        yInSurface = -r * Math.sin(Math.toRadians(_angle)) + judgeline.y;
 
     }
 
@@ -103,9 +101,12 @@ public class Note {
         x4 = xInSurface + core.NOTE_R * Math.cos(Math.toRadians(judgeline.angle - core.NOTE_THETA));
         y4 = yInSurface - core.NOTE_R * Math.sin(Math.toRadians(judgeline.angle - core.NOTE_THETA));
 
+        double alpha = 255.0 * (1 - (beat - at) / core.GOOD);
+        if (alpha > 255.0) alpha = 255.0;
+        if (alpha < 0.0) alpha = 0.0;
         return "%d %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f|".formatted(
 //                type, x1, y1, x2, y2, x3, y3, x4, y4, r, g, b, 255.0
-                type, x1, y1, x2, y2, x3, y3, x4, y4, r, g, b, 255.0
+                type, x1, y1, x2, y2, x3, y3, x4, y4, r, g, b, alpha
         );
     }
 
