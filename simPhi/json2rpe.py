@@ -29,9 +29,9 @@ def convert(json_path, rpe_path):
     info = "#\nName: {}\nPath: {}\nSong: {}\nPicture: {}\nChart: {}\nLevel: {}\nComposer: {}\nCharter: {}".format(
         rpe["META"]["name"], rpe["META"]["id"], rpe["META"]["song"], rpe["META"]["background"], b, rpe["META"]["level"],
         rpe["META"]["composer"], rpe["META"]["charter"])
-    info_txt = open("info.txt", "w", encoding="utf-8")
-    info_txt.write(info)
-    info_txt.close()
+    # info_txt = open("info.txt", "w", encoding="utf-8")
+    # info_txt.write(info)
+    # info_txt.close()
 
     # 写入bpm
     rpe["BPMList"].append({"bpm": file_json["judgeLineList"][0]["bpm"], "startTime": [0, 0, 1]})
