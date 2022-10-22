@@ -43,6 +43,8 @@ def run(beatmap_path, skip=0):
     screen = pygame.display.set_mode((core.WIDTH, core.HEIGHT))
     surface = pygame.Surface((core.WIDTH, core.HEIGHT), pygame.SRCALPHA)
     pygame.display.set_caption("SimPhi v1.2.0 - Code by xi2p")
+    pause_surface = pygame.Surface((core.WIDTH, core.HEIGHT), pygame.SRCALPHA)
+    unpause_text = font30.render("Press Esc to unpause...", True, (200, 200, 200))
 
     # 初始化时钟
     clock = pygame.time.Clock()
@@ -73,7 +75,7 @@ def run(beatmap_path, skip=0):
     END_2 = 3
     scene = PREPARE
 
-    # ---------- GAME SECTION ----------
+    # ---------- GAME SCENE ----------
 
     # ---------- GAME START ----------
 
@@ -87,12 +89,13 @@ def run(beatmap_path, skip=0):
     respond = core.read_server()[:-2]
     respond = core.read_server()[:-2]
     respond = respond.split("|")
-    core.score, core.perfect_num, core.good_num, core.bad_num, core.miss_num, core.combo, core.max_combo = map(int, respond)
+    core.score, core.perfect_num, core.good_num, core.bad_num, core.miss_num, core.combo, core.max_combo = map(int,
+                                                                                                               respond)
 
     # ---------- GAME START ----------
 
     while 1:
-        if scene == PLAYING:
+        if scene == PLAYING or core.PAUSE:
             # ---------- EVENT RESPOND ----------
 
             for event in pygame.event.get():
@@ -102,11 +105,34 @@ def run(beatmap_path, skip=0):
                     sys.exit(0)
                 elif event.type == pygame.MOUSEWHEEL:
                     core.OFFSET += event.y * 25
+                elif event.type == pygame.KEYDOWN:
+                    if event.scancode == 41:
+                        # Esc
+                        core.PAUSE = not core.PAUSE
+
+                        if core.PAUSE:
+                            pygame.mixer.music.pause()
+                            # pygame.image.save(screen, "./cache/shot.jpg")
+
+
+                            # pil_blurred = Image.open("./cache/shot.jpg").filter(ImageFilter.GaussianBlur(radius=15))
+                            pil_blurred = Image.frombytes("RGB", screen.get_size(), pygame.image.tostring(
+                                screen, "RGB"
+                            )).filter(ImageFilter.GaussianBlur(radius=15))
+                            # bright_enhancer = ImageEnhance.Brightness(pil_blurred)
+                            # img = bright_enhancer.enhance(0.5)
+                            # pil_blurred.convert("RGB").save("./cache/shot.jpg")
+
+                            pause_surface = pygame.image.fromstring(pil_blurred.tobytes(),
+                                                                    screen.get_size(), "RGB")
+
+                        else:
+                            pygame.mixer.music.unpause()
 
             # ---------- EVENT RESPOND ----------
 
             # ---------- ESSENTIAL ----------
-            if not pygame.mixer.music.get_busy():
+            if not pygame.mixer.music.get_busy() and not core.PAUSE:
                 scene = END_1
                 start = time.time()
                 continue
@@ -200,8 +226,8 @@ def run(beatmap_path, skip=0):
             if respond:
                 respond = respond.split("|")
                 core.score, \
-                    core.perfect_num, core.good_num, core.bad_num, core.miss_num, \
-                    core.combo, core.max_combo = map(int, respond)
+                core.perfect_num, core.good_num, core.bad_num, core.miss_num, \
+                core.combo, core.max_combo = map(int, respond)
 
             evalPainter.blit(surface)
 
@@ -236,7 +262,16 @@ def run(beatmap_path, skip=0):
 
             # ---------- REFRESH ----------
 
-            screen.blit(surface, (0, 0))
+            if core.PAUSE:
+
+                # surface.blit(core.Texture[core.Texture.GRAY_BG], (0, 0))
+                # print(core.Texture[core.Texture.GRAY_BG].get_width())
+                screen.blit(pause_surface, (0, 0))
+                screen.blit(unpause_text,
+                            (core.WIDTH/2 - unpause_text.get_width()/2,
+                             core.HEIGHT/2 - unpause_text.get_height()/2 - 10))
+            else:
+                screen.blit(surface, (0, 0))
             pygame.display.flip()
             clock.tick(120)
             # beat = core.BeatObject.get_value(skip/60)
@@ -519,4 +554,8 @@ def run(beatmap_path, skip=0):
 
 
 if __name__ == '__main__':
-    run("../downloaded_beatmap/ねぇねぇねぇ(3).zip", 0)
+    if len(sys.argv) == 3:
+        run(sys.argv[1], int(sys.argv[2]))
+    else:
+        run(sys.argv[1], 0)
+    # run("../downloaded_beatmap/Phigros Theme(offset=50ms).zip", 0)

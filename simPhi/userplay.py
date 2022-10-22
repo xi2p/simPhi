@@ -9,7 +9,12 @@ import element
 import tinytag
 
 
-def run(beatmap_path, skip=0):
+def run(beatmap_path, keyboard_offset):
+
+    # @desperate: 不再支持skip
+    skip = 0
+
+    core.KEYBOARD_OFFSET = keyboard_offset
     # df = pd.DataFrame(columns=['eval num', 'audio num'])
     core.MODE = "userplay"
     pygame.init()
@@ -39,11 +44,14 @@ def run(beatmap_path, skip=0):
     name_text = font25.render("| " + core.NAME, True, (255, 255, 255))
     level_text = font25.render(core.LEVEL, True, (255, 255, 255))
     copyright_text = font20.render("SimPhi Project - Code by xi2p", True, (200, 200, 200))
+    unpause_text = font30.render("Press Esc to unpause...", True, (200, 200, 200))
 
     # 初始化界面
     screen = pygame.display.set_mode((core.WIDTH, core.HEIGHT))
     surface = pygame.Surface((core.WIDTH, core.HEIGHT), pygame.SRCALPHA)
     pygame.display.set_caption("SimPhi v1.2.0 - Code by xi2p")
+    pause_surface = pygame.Surface((core.WIDTH, core.HEIGHT), pygame.SRCALPHA)
+
 
     # 初始化时钟
     clock = pygame.time.Clock()
@@ -92,7 +100,7 @@ def run(beatmap_path, skip=0):
     # ---------- GAME START ----------
 
     while 1:
-        if scene == PLAYING:
+        if scene == PLAYING or core.PAUSE:
             # ---------- EVENT RESPOND ----------
 
             for event in pygame.event.get():
@@ -105,8 +113,32 @@ def run(beatmap_path, skip=0):
                         core.send_to_server("shutdown")
                     sys.exit(0)
                 elif event.type == pygame.KEYDOWN:
-                    # command format: pk (1 if down else 0) scancode beat
-                    core.send_to_server(f"pk 1 {event.scancode} {int(beat)}")
+                    if event.scancode == 41:
+                        # Esc
+                        core.PAUSE = not core.PAUSE
+
+                        if core.PAUSE:
+                            pygame.mixer.music.pause()
+                            # pygame.image.save(screen, "./cache/shot.jpg")
+
+
+                            # pil_blurred = Image.open("./cache/shot.jpg").filter(ImageFilter.GaussianBlur(radius=15))
+                            pil_blurred = Image.frombytes("RGB", screen.get_size(), pygame.image.tostring(
+                                screen, "RGB"
+                            )).filter(ImageFilter.GaussianBlur(radius=15))
+                            # bright_enhancer = ImageEnhance.Brightness(pil_blurred)
+                            # img = bright_enhancer.enhance(0.5)
+                            # pil_blurred.convert("RGB").save("./cache/shot.jpg")
+
+                            pause_surface = pygame.image.fromstring(pil_blurred.tobytes(),
+                                                                    screen.get_size(), "RGB")
+
+                        else:
+                            pygame.mixer.music.unpause()
+                    else:
+                        if not core.PAUSE:
+                            # command format: pk (1 if down else 0) scancode beat
+                            core.send_to_server(f"pk 1 {event.scancode} {int(beat)}")
                 elif event.type == pygame.KEYUP:
                     core.send_to_server(f"pk 0 {event.scancode} {int(beat)}")
                 elif event.type == pygame.MOUSEWHEEL:
@@ -115,7 +147,7 @@ def run(beatmap_path, skip=0):
             # ---------- EVENT RESPOND ----------
 
             # ---------- ESSENTIAL ----------
-            if not pygame.mixer.music.get_busy():
+            if not pygame.mixer.music.get_busy() and not core.PAUSE:
                 scene = END_1
                 start = time.time()
                 continue
@@ -284,7 +316,17 @@ def run(beatmap_path, skip=0):
 
             # ---------- REFRESH ----------
 
-            screen.blit(surface, (0, 0))
+            if core.PAUSE:
+
+                # surface.blit(core.Texture[core.Texture.GRAY_BG], (0, 0))
+                # print(core.Texture[core.Texture.GRAY_BG].get_width())
+                screen.blit(pause_surface, (0, 0))
+                screen.blit(unpause_text,
+                            (core.WIDTH/2 - unpause_text.get_width()/2,
+                             core.HEIGHT/2 - unpause_text.get_height()/2 - 10))
+            else:
+                screen.blit(surface, (0, 0))
+
             pygame.display.flip()
             clock.tick(120)
             # beat = core.BeatObject.get_value(skip/60)

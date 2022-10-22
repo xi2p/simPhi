@@ -46,7 +46,9 @@ def load_rpe(rpe_path):
         chart_json["BPMList"]
     )
 
-    core.send_to_server(f"init {core.MODE} {chart_json['BPMList'][0]['bpm']}")
+    bpm = chart_json['BPMList'][0]['bpm']
+
+    core.send_to_server(f"init {core.MODE} {bpm} {core.KEYBOARD_OFFSET / 1000 * bpm / 60}")
 
     x_scale = core.NOTE_X_SCALE
 
@@ -112,7 +114,12 @@ def load_dir(dir_path):
 
 
 def load_zip(zip_dir):
-    print(f"loading zip: {zip_dir}")
+    print(f"loading file: {zip_dir}")
+    if not zipfile.is_zipfile(zip_dir):
+        print("Not a zip file!")
+        raise zipfile.BadZipFile(
+            "Not a zip file!"
+        )
     print(f"checking zip md5 ...    ", end="")
     # 先验证md5
     file_object = open(zip_dir, 'rb')
@@ -330,9 +337,9 @@ def load_zip(zip_dir):
                     try:
                         shutil.copy(f"./cache/temp/{chart}", f"./cache/{md5}")
                         mc2phi.main.convert(f"./cache/{md5}")
-                        shutil.copy("./cache/m2pCache/out.json", f"./cache/{md5}")
+                        shutil.copy("./cache/m2pCache/chart.json", f"./cache/{md5}")
                         # os.remove(f"./cache/temp/{chart}")
-                        load_rpe("./cache/m2pCache/out.json")
+                        load_rpe("./cache/m2pCache/chart.json")
                     except:
                         raise ValueError(
                             "Unsupported chart format."
@@ -352,7 +359,12 @@ def load_beatmap(path):
     if os.path.isdir(path):
         load_dir(path)
     else:
-        load_zip(path)
+        try:
+            load_zip(path)
+        except zipfile.BadZipFile:
+            mc2phi.main.convert(path)
+            print("MC FORMAT DETECTED")
+            load_beatmap("./cache/m2pCache")
 
 
 if __name__ == '__main__':

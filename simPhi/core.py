@@ -7,6 +7,8 @@ import subprocess
 import time
 
 
+WIDTH = 854
+HEIGHT = 481
 
 
 if not os.path.exists("./cache"):
@@ -67,6 +69,7 @@ class Texture:
     S = 13
     V = 14
     VFC = 15
+    GRAY_BG = 16
 
     def __init__(self):
         self.id2texture = {
@@ -85,7 +88,7 @@ class Texture:
             Texture.C: pygame.image.load("./resources/texture/c.png"),
             Texture.S: pygame.image.load("./resources/texture/s.png"),
             Texture.V: pygame.image.load("./resources/texture/v.png"),
-            Texture.VFC: pygame.image.load("./resources/texture/vfc.png"),
+            Texture.VFC: pygame.image.load("./resources/texture/vfc.png")
         }
 
         for key in self.id2texture:
@@ -95,6 +98,16 @@ class Texture:
             self.id2texture[key] = pygame.transform.smoothscale(
                 self.id2texture[key], (self.id2texture[key].get_width() / 8, self.id2texture[key].get_height()/8)
             )
+
+        gray_bg = pygame.image.load("./resources/texture/gray.png")
+
+        gray_bg = pygame.transform.scale(gray_bg,
+            (int(WIDTH), int(HEIGHT))
+        )
+
+        gray_bg.set_alpha(200)
+
+        self.id2texture[Texture.GRAY_BG] = gray_bg
 
     def __getitem__(self, item: int):
         """
@@ -111,9 +124,6 @@ Texture = Texture()
 DEBUG = True
 NO_CACHE = False
 ENABLE_SOUND = True
-
-WIDTH = 854
-HEIGHT = 481
 
 TAP_SOUND = pygame.mixer.Sound("./resources/audio/tap.wav")
 DRAG_SOUND = pygame.mixer.Sound("./resources/audio/drag.wav")
@@ -138,7 +148,10 @@ BeatObject: object  # 提供秒转拍服务
 
 MODE = "autoplay"
 
+PAUSE = False
+
 OFFSET = 0
+KEYBOARD_OFFSET = 0
 
 PREPARE_DURATION = 3
 END_DURATION_1 = 3

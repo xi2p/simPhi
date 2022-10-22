@@ -16,6 +16,7 @@ public class core {
             Math.atan(NOTE_HEIGHT/NOTE_WIDTH)
     );
     public static final double BAR_WIDTH = 22;
+    public static double KEYBOARD_OFFSET = 0;
     public static double PERFECT = 0.2;
     public static double GOOD = 0.4;
     public static long commandNum = 0;
@@ -41,7 +42,7 @@ public class core {
 
         switch (blocks[0]) {
             case "init" -> {
-                // command format: init mode
+                // command format: init mode bpm keyboard_offset
                 commandNum = 0;
                 noteNum = 0;
                 missNum = 0;
@@ -59,9 +60,10 @@ public class core {
                     respond = new RespondUserplay();
                 }
 
-                double bpm = Double.parseDouble(blocks[1]);
+                double bpm = Double.parseDouble(blocks[2]);
                 PERFECT =  0.16 * bpm / 60.0;
                 GOOD =  0.32 * bpm / 60.0;
+                KEYBOARD_OFFSET = Double.parseDouble(blocks[3]);
             }
             case "cj" ->
                 // cj -> create judgeline

@@ -3,20 +3,18 @@ import os
 import shutil
 
 
-def convert(dir_path):
-    if dir_path.endswith("/") or dir_path.endswith("\\"):
-        dir_path = dir_path[:-1]
+def convert(chart):
+    dir_path = os.path.dirname(chart)
 
     song = ''
     picture = ''
-    chart = ''
-    name = ''
+    # name = ''
     for file in os.listdir(dir_path):
         if file.split(".")[-1].lower() in ["jpg", "jpeg", "png", "bmp"]:
             picture = file
         elif file.split(".")[-1].lower() in ["json", "mc"]:
             chart = file
-            name = '.'.join(file.split(".")[:-1])
+            # name = '.'.join(file.split(".")[:-1])
         elif file.split(".")[-1].lower() in ["mp3", "ogg", "wav", "aac"]:
             song = file
 
@@ -86,10 +84,10 @@ def convert(dir_path):
                         ],
                         "speedEvents": [
                             {
-                                "end": 8,
+                                "end": 10,
                                 "endTime": [0, 0, 1],
                                 "linkgroup": 0,
-                                "start": 8,
+                                "start": 10,
                                 "startTime": [0, 0, 1]
                             }
                         ]
@@ -110,12 +108,12 @@ def convert(dir_path):
 
     for note in mc["note"]:
         note_num += 1
-        if "endBeat" in note:
+        if "endbeat" in note:
             rpe["judgeLineList"][0]["notes"].append(
                 {
                     "above": 1,
                     "alpha": 255,
-                    "endTime": note["endBeat"],
+                    "endTime": note["endbeat"],
                     "isFake": 0,
                     "positionX": start + (note["column"] + 1) * gap,
                     "size": 1.0,
@@ -160,7 +158,7 @@ def convert(dir_path):
     shutil.copy(dir_path + os.sep + song, f"./cache/m2pCache")
     shutil.copy(dir_path + os.sep + picture, f"./cache/m2pCache")
 
-    with open(f"./cache/m2pCache/out.json", "w") as f:
+    with open(f"./cache/m2pCache/chart.json", "w") as f:
         json.dump(rpe, f)
 
 

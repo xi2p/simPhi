@@ -37,24 +37,24 @@ public class RespondUserplay extends Respond{
             for (Note note : AllNotes){
                 // 删除 & 判定
                 // 还远远没有到达判定时间的note不进行判定
-                if (beat < note.at - 2 * GOOD) continue;
+                if (beat + KEYBOARD_OFFSET < note.at - 2 * GOOD) continue;
 
                 if (note.type == 1) {
                     // Tap
-                    if (beat > note.at + GOOD) {
+                    if (beat + KEYBOARD_OFFSET > note.at + GOOD) {
 //                        Eval.add(new Evaluation(note, Evaluation.MISS));
                         noteBin.add(note);
                         missNum++;
                         combo = 0;
                     } else if (!keyEvents.isEmpty()){
                         noteBin.add(note);
-                        if (beat < note.at - GOOD){
+                        if (beat + KEYBOARD_OFFSET < note.at - GOOD){
                             Eval.add(new Evaluation(note, Evaluation.BAD));
                             note.lastEvalTime = current;
                             badPainter.addBad(note);
                             badNum++;
                             combo = 0;
-                        } else if (beat < note.at - PERFECT || beat > note.at + PERFECT){
+                        } else if (beat + KEYBOARD_OFFSET < note.at - PERFECT || beat + KEYBOARD_OFFSET > note.at + PERFECT){
                             Eval.add(new Evaluation(note, Evaluation.GOOD));
                             Audio.add(note);
                             goodNum++;
@@ -69,7 +69,7 @@ public class RespondUserplay extends Respond{
                     }
                 } else if (note.type == 2 || note.type == 3) {
                     // Drag or Flick
-                    if (beat > note.at + GOOD) {
+                    if (beat + KEYBOARD_OFFSET > note.at + GOOD) {
 //                        Eval.add(new Evaluation(note, Evaluation.MISS));
                         noteBin.add(note);
                         missNum++;
@@ -83,11 +83,11 @@ public class RespondUserplay extends Respond{
                             // 还没有判定过
                             // flick 和 drag 只有 perfect / miss评级
                             // 只要在其判定区间内有一个时刻键盘按下，就判定其为perfect
-                            if (beat > note.at - GOOD){
+                            if (beat + KEYBOARD_OFFSET > note.at - GOOD){
                                 note.evaluation = new Evaluation(note, Evaluation.PERFECT);
                             }
                         }
-                        if (note.evaluation != null && beat > note.at){
+                        if (note.evaluation != null && beat + KEYBOARD_OFFSET > note.at){
                             Eval.add(note.evaluation);
                             perfectNum++;
                             combo++;
@@ -99,10 +99,10 @@ public class RespondUserplay extends Respond{
                     // Hold
                     if (note.evaluation == null){
                         // hold 的头判定
-                        if (beat > note.end){
+                        if (beat + KEYBOARD_OFFSET > note.end){
                             noteBin.add(note);
                         }
-                        if (beat > note.at + GOOD) {
+                        if (beat + KEYBOARD_OFFSET > note.at + GOOD) {
 //                            note.evaluation = new Evaluation(note, Evaluation.MISS);
                             note.miss = true;
                             missNum++;
@@ -110,7 +110,7 @@ public class RespondUserplay extends Respond{
 
                         } else if (!keyEvents.isEmpty()){
                             keyEvents.remove(0);
-                            if (beat < note.at - GOOD){
+                            if (beat + KEYBOARD_OFFSET < note.at - GOOD){
                                 // Hold BAD 直接变红消失
                                 Eval.add(new Evaluation(note, Evaluation.BAD));
                                 note.lastEvalTime = current;
@@ -118,7 +118,7 @@ public class RespondUserplay extends Respond{
                                 noteBin.add(note);
                                 badNum++;
                                 combo = 0;
-                            } else if (beat < note.at - PERFECT || beat > note.at + PERFECT){
+                            } else if (beat + KEYBOARD_OFFSET < note.at - PERFECT || beat + KEYBOARD_OFFSET > note.at + PERFECT){
                                 note.evaluation = new Evaluation(note, Evaluation.GOOD);
                                 Eval.add(note.evaluation);
                                 note.lastEvalTime = System.currentTimeMillis();
@@ -139,7 +139,7 @@ public class RespondUserplay extends Respond{
                             Eval.add(note.evaluation);
                         }
 
-                        if (beat >= note.end){
+                        if (beat + KEYBOARD_OFFSET >= note.end){
                             noteBin.add(note);
                             if (note.evaluation.evalString.equals(Evaluation.GOOD)) {
                                 goodNum++;
