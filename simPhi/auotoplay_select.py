@@ -483,6 +483,11 @@ def run():
                 if event.type == pygame.QUIT:
                     core.send_to_server("shutdown")
                     sys.exit(0)
+                if event.type == pygame.KEYDOWN:
+                    if event.scancode == 40:
+                        # Enter
+                        start = -1
+                        scene = SELECT
 
             # ---------- EVENT RESPOND ----------
 
@@ -622,8 +627,11 @@ def run():
                             if file_name.split(".")[-1].lower() in ["jpg", "jpeg", "png", "bmp"]:
                                 archive.extract(file_name, "cache")
 
-                                pil_blurred = Image.open(f"cache/{file_name}").filter(
+                                pil_blurred = Image.open(f"cache/{file_name}").convert("RGB").filter(
                                     ImageFilter.GaussianBlur(radius=15))
+
+                                bright_enhancer = ImageEnhance.Brightness(pil_blurred)
+                                pil_blurred = bright_enhancer.enhance(0.5)
                                 # bright_enhancer = ImageEnhance.Brightness(pil_blurred)
                                 # img = bright_enhancer.enhance(0.5)
                                 # pil_blurred.convert("RGB").save("./cache/shot.jpg")
@@ -649,8 +657,11 @@ def run():
                             if file_name.split(".")[-1].lower() in ["jpg", "jpeg", "png", "bmp"]:
                                 archive.extract(file_name, "cache")
 
-                                pil_blurred = Image.open(f"cache/{file_name}").filter(
-                                    ImageFilter.GaussianBlur(radius=15)).convert("RGB")
+                                pil_blurred = Image.open(f"cache/{file_name}").convert("RGB").filter(
+                                    ImageFilter.GaussianBlur(radius=15))
+
+                                bright_enhancer = ImageEnhance.Brightness(pil_blurred)
+                                pil_blurred = bright_enhancer.enhance(0.5)
                                 # bright_enhancer = ImageEnhance.Brightness(pil_blurred)
                                 # img = bright_enhancer.enhance(0.5)
                                 # pil_blurred.convert("RGB").save("./cache/shot.jpg")
@@ -670,9 +681,11 @@ def run():
                         screen.blit(surface, (0, 0))
                         pygame.display.flip()
                         data.load_beatmap(selected_zip)
+                        name_text = font25.render("| " + core.NAME, True, (255, 255, 255))
+                        level_text = font25.render(core.LEVEL, True, (255, 255, 255))
                         pygame.mixer.music.load(core.SONG)
                         core.DURATION = tinytag.TinyTag.get(core.SONG).duration
-                        beat = core.BeatObject.get_value((pygame.mixer.music.get_pos() / 1000 + skip - core.OFFSET / 1000) / 60)
+                        beat = core.BeatObject.get_value((skip - core.OFFSET / 1000) / 60)
                         start = time.time()
 
                         core.send_to_server(f"gc {beat}")

@@ -157,9 +157,9 @@ PREPARE_DURATION = 3
 END_DURATION_1 = 3
 END_DURATION_2 = 0.8
 
-beatmap_path = ''
+# beatmap_path = ''
 
-judge_line_list = []
+# judge_line_list = []
 
 perfect_num = 0
 good_num = 0
