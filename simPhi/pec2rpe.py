@@ -46,7 +46,7 @@ def convert(pec_path, rpe_path):
             "id": "10000001",
             "level": "Unknown",
             "name": "Unknown",
-            "offset": int(pec_file.readline().strip()),
+            "offset": int(pec_file.readline().strip())-175,
             "song": "Unknown.mp3"
         },
         "judgeLineGroup": ["Default"],

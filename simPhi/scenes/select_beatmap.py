@@ -19,6 +19,7 @@ class SelectBeatmap:
                 core.send_to_server("shutdown")
                 sys.exit(0)
             if event.type == pygame.KEYDOWN:
+                print(event.scancode)
 
                 if event.scancode == 80:
                     core.surface.fill((128, 128, 128, 100))
@@ -102,8 +103,9 @@ class SelectBeatmap:
                     respond = core.read_server()[:-2]
                     respond = core.read_server()[:-2]
                     respond = core.read_server()[:-2]
-                    # respond = core.read_server()[:-2]
                     respond = core.read_server()[:-2]
+                    if core.MODE == "userplay":
+                        respond = core.read_server()[:-2]
                     respond = core.read_server()[:-2]
                     respond = respond.split("|")
                     core.score, \
@@ -112,10 +114,30 @@ class SelectBeatmap:
                             respond)
                     core.scene = core.PREPARE
                     return CONTINUE
+                elif event.scancode == 82:
+                    # up
+                    if core.MODE == "autoplay":
+                        core.MODE = "userplay"
+                    else:
+                        core.MODE = "autoplay"
+                elif event.scancode == 81:
+                    # down
+                    if core.MODE == "autoplay":
+                        core.MODE = "userplay"
+                    else:
+                        core.MODE = "autoplay"
 
             core.screen.fill((0, 0, 0))
             if core.background is not None:
                 core.surface.blit(core.background, (0, 0))
                 core.surface.blit(core.select_title, (20, core.HEIGHT - core.select_title.get_height() - 20))
-                core.screen.blit(core.surface, (0, 0))
+            if core.MODE == "autoplay":
+                pygame.draw.rect(core.surface, (100, 100, 100, 150), (20, 20, 160, 25))
+                core.surface.blit(core.font20.render("AUTOPLAY", True, (255, 255, 255)), (20+80-50, 30-10))
+                core.surface.blit(core.font20.render("YOURPLAY", True, (200, 200, 200)), (20+80-50, 30-10+25))
+            else:
+                pygame.draw.rect(core.surface, (100, 100, 100, 150), (20, 45, 160, 25))
+                core.surface.blit(core.font20.render("AUTOPLAY", True, (200, 200, 200)), (20+80-50, 30-10))
+                core.surface.blit(core.font20.render("YOURPLAY", True, (255, 255, 255)), (20+80-50, 30-10+25))
+            core.screen.blit(core.surface, (0, 0))
             pygame.display.flip()

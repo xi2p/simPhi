@@ -293,7 +293,6 @@ def load_zip(zip_dir):
             try:
                 pec2rpe.convert(f"./cache/temp/{chart}", "./cache/chart.json")
                 print("PEC FORMAT DETECTED")
-                core.OFFSET -= 175
                 # pec 解析成功
 
                 shutil.copy("./cache/chart.json", f"./cache/{md5}/chart.json")

@@ -31,8 +31,6 @@ class End1:
             core.background_clear = pygame.transform.smoothscale(pygame.image.load(core.IMAGE),
                                                                  (core.WIDTH * 0.4, core.HEIGHT * 0.5))
             core.t2x = easing.code2FuncDict[4](0, core.END_DURATION_2, core.WIDTH / 2, 0)
-            core.phi_image = pygame.image.load("./resources/texture/phi.png")
-            core.score_text = core.font40.render("1000000", True, (255, 255, 255))
             if core.MODE == "autoplay":
                 core.max_combo_text = core.font20.render(f"AUTOPLAY", True, (240, 10, 100))
             else:
@@ -48,10 +46,41 @@ class End1:
             core.bad_text = core.font20.render("Bad", True, (255, 255, 255))
             core.miss_text = core.font20.render("Miss", True, (255, 255, 255))
 
-            core.perfect_num_text = core.font20.render(f"{core.combo}", True, (255, 255, 255))
-            core.good_num_text = core.font20.render("0", True, (255, 255, 255))
-            core.bad_num_text = core.font20.render("0", True, (255, 255, 255))
-            core.miss_num_text = core.font20.render("0", True, (255, 255, 255))
+            if core.MODE == "autoplay":
+                core.phi_image = pygame.image.load("./resources/texture/phi.png")
+                core.score_text = core.font40.render("1000000", True, (255, 255, 255))
+                core.perfect_num_text = core.font20.render(f"{core.combo}", True, (255, 255, 255))
+                core.good_num_text = core.font20.render("0", True, (255, 255, 255))
+                core.bad_num_text = core.font20.render("0", True, (255, 255, 255))
+                core.miss_num_text = core.font20.render("0", True, (255, 255, 255))
+            else:
+                core.send_to_server("ei")
+                if core.score == 1000000:
+                    img_name = "phi"
+                elif core.score >= 950000:
+                    if core.NOTE_NUM == core.combo:
+                        img_name = "vfc"
+                    else:
+                        img_name = "v"
+                elif core.score >= 920000:
+                    img_name = "s"
+                elif core.score >= 880000:
+                    img_name = "a"
+                elif core.score >= 820000:
+                    img_name = "b"
+                elif core.score >= 700000:
+                    img_name = "c"
+                else:
+                    img_name = "f"
+
+                core.eval_image = pygame.image.load(f"./resources/texture/{img_name}.png")
+                core.score_text = core.font40.render(f"{core.score}".rjust(7, "0"), True, (255, 255, 255))
+                core.max_combo_text = core.font20.render(f"max combo: {core.max_combo}", True, (255, 255, 255))
+
+                core.perfect_num_text = core.font20.render(f"{core.perfect_num}", True, (255, 255, 255))
+                core.good_num_text = core.font20.render(f"{core.good_num}", True, (255, 255, 255))
+                core.bad_num_text = core.font20.render(f"{core.bad_num}", True, (255, 255, 255))
+                core.miss_num_text = core.font20.render(f"{core.miss_num}", True, (255, 255, 255))
 
             pygame.mixer.music.load("./resources/audio/GameOver.wav")
             pygame.mixer.music.play(-1, fade_ms=200)

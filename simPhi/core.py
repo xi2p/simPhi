@@ -132,7 +132,7 @@ ENABLE_SOUND = True
 MODE = "autoplay"
 RESOURCES_DIR = "../downloaded_beatmap"
 PAUSE = False
-OFFSET = -175
+OFFSET = 0
 KEYBOARD_OFFSET = 0
 # AUTO_BOOT_SERVER = False
 AUTO_BOOT_SERVER = True
@@ -173,6 +173,14 @@ good_num_text = font20.render("0", True, (255, 255, 255))
 bad_num_text = font20.render("0", True, (255, 255, 255))
 miss_num_text = font20.render("0", True, (255, 255, 255))
 # - - - MODIFIED IN END_1 - - -
+
+# - - - MODIFIED IN PLAYING_USER - - -
+combo_text = font30.render("COMBO", True, (255, 255, 255))
+combo_num_text = font40.render(str(0), True, (255, 255, 255))
+score_text = font30.render(str(0).rjust(7, '0'), True, (255, 255, 255))
+fps_text = font25.render(str(0).rjust(3, "0"), True, (255, 255, 255))
+offset_text = font20.render(f"OFFSET={OFFSET}", True, (255, 255, 255))
+# - - - MODIFIED IN PLAYING_USER - - -
 
 clock = pygame.time.Clock()
 

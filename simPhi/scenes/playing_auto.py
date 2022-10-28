@@ -4,18 +4,13 @@ import core
 from core import CONTINUE
 import element
 from PIL import Image, ImageFilter
-import time
 
 
 class PLAYING:
     def __init__(self):
-        self.start = -1
+        pass
 
     def render(self):
-        if self.start == -1:
-            # 进入Prepare
-            self.start = time.time()
-
         # ---------- EVENT RESPOND ----------
 
         for event in pygame.event.get():
@@ -72,7 +67,6 @@ class PLAYING:
         # ---------- DISPLAY ELEMENTS ----------
         core.send_to_server(f"gc {core.beat}")
         respond = core.read_server()[:-2]
-        # print(c.Fore.RED, respond)
 
         if respond:
             respond = respond.split("|")
