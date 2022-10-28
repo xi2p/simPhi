@@ -1,22 +1,25 @@
-import math
+from PIL import Image, ImageFilter, ImageEnhance
 import pygame
 import typing as T
 import os
 import socket
 import subprocess
 import time
+import zipfile
 
+import easing
+
+pygame.init()
+pygame.mixer.init()
+
+BREAK = 0
+CONTINUE = 1
 
 WIDTH = 854
 HEIGHT = 481
 
-
 if not os.path.exists("./cache"):
     os.makedirs("./cache")
-
-
-pygame.init()
-pygame.mixer.init()
 
 
 class Eval:
@@ -121,21 +124,70 @@ class Texture:
 
 Texture = Texture()
 
+
+#  = = = = = GAME SETTINGS = = = = =
 DEBUG = True
 NO_CACHE = False
 ENABLE_SOUND = True
+MODE = "autoplay"
+RESOURCES_DIR = "../downloaded_beatmap"
+PAUSE = False
+OFFSET = -175
+KEYBOARD_OFFSET = 0
+# AUTO_BOOT_SERVER = False
+AUTO_BOOT_SERVER = True
+#  = = = = = GAME SETTINGS = = = = =
 
+#  = = = = = PYGAME CONST = = = = =
 TAP_SOUND = pygame.mixer.Sound("./resources/audio/tap.wav")
 DRAG_SOUND = pygame.mixer.Sound("./resources/audio/drag.wav")
 FLICK_SOUND = pygame.mixer.Sound("./resources/audio/flick.wav")
 
+font40 = pygame.font.Font("./resources/cmdysj.ttf", 40)
+font30 = pygame.font.Font("./resources/cmdysj.ttf", 30)
+font25 = pygame.font.Font("./resources/cmdysj.ttf", 25)
+font20 = pygame.font.Font("./resources/cmdysj.ttf", 20)
+
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+surface = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+pygame.display.set_caption("SimPhi v1.2.0 - Code by xi2p")
+pause_surface = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+unpause_text = font30.render("Press Esc to unpause...", True, (200, 200, 200))
+name_text = font25.render("| ", True, (255, 255, 255))      # PLAYING时左下角
+title_text = font40.render("", True, (255, 255, 255))       # 其他时刻显示的标题
+level_text = font25.render("LEVEL. ?", True, (255, 255, 255))
+copyright_text = font20.render("SimPhi Project - Code by xi2p", True, (200, 200, 200))
+background: T.Union[pygame.Surface, None] = None
+
+# - - - MODIFIED IN END_1 - - -
+background_clear: T.Union[pygame.Surface, None] = None
+phi_image = pygame.image.load("./resources/texture/phi.png")
+score_text = font40.render("1000000", True, (255, 255, 255))
+max_combo_text = font20.render(f"ALL PERFECT", True, (240, 10, 100))
+perfect_text = font20.render("Perfect", True, (255, 255, 255))
+good_text = font20.render("Good", True, (255, 255, 255))
+bad_text = font20.render("Bad", True, (255, 255, 255))
+miss_text = font20.render("Miss", True, (255, 255, 255))
+perfect_num_text = font20.render(f"0", True, (255, 255, 255))
+good_num_text = font20.render("0", True, (255, 255, 255))
+bad_num_text = font20.render("0", True, (255, 255, 255))
+miss_num_text = font20.render("0", True, (255, 255, 255))
+# - - - MODIFIED IN END_1 - - -
+
+clock = pygame.time.Clock()
+
+#  = = = = = PYGAME CONST = = = = =
+
+#  = = = = = RENDER CONST = = = = =
 NOTE_X_SCALE = 220 / 300 * WIDTH / 1000
 LINE_X_SCALE = 0.8 * WIDTH / 1000
 LINE_Y_SCALE = -38 / 50 * HEIGHT / 700
 SPEED_SCALE = 25
+evalPainter: T.Any = None
+#  = = = = = RENDER CONST = = = = =
 
+#  = = = = = BEATMAP DATA = = = = =
 NOTE_NUM = 0
-
 DURATION = 0
 NAME = ''
 ARTIST = ''
@@ -143,23 +195,28 @@ CHART = ''
 LEVEL = ''
 IMAGE: os.PathLike
 SONG: os.PathLike
-
 BeatObject: object  # 提供秒转拍服务
+#  = = = = = BEATMAP DATA = = = = =
 
-MODE = "autoplay"
-RESOURCES_DIR = "../downloaded_beatmap"
-PAUSE = False
-
-OFFSET = 0
-KEYBOARD_OFFSET = 0
-
+#  = = = = = SCENES CONST = = = = =
 PREPARE_DURATION = 3
 END_DURATION_1 = 3
 END_DURATION_2 = 0.8
 
-# beatmap_path = ''
+SELECT = -1
+PREPARE = 0
+PLAYING = 1
+END_1 = 2
+END_2 = 3
 
-# judge_line_list = []
+scene = SELECT
+
+t2x: T.Union[easing.Func, None] = None
+#  = = = = = SCENES CONST = = = = =
+
+#  = = = = = GAME DATA = = = = =
+beat = 0
+start = -1
 
 perfect_num = 0
 good_num = 0
@@ -169,8 +226,57 @@ score = 0
 combo = 0
 max_combo = 0
 
+#  = = = = = GAME DATA = = = = =
+
+#  = = = = = BEATMAP SELECT = = = = =
+if RESOURCES_DIR.endswith("/") or RESOURCES_DIR.endswith("\\"):
+    RESOURCES_DIR = RESOURCES_DIR[:-1]
+
+_zips = os.listdir(RESOURCES_DIR)
+zips = []
+zip_index = 0
+
+for _zip in _zips:
+    _zip = RESOURCES_DIR + os.sep + _zip
+    if zipfile.is_zipfile(_zip):
+        zips.append(_zip)
+
+if zips:
+    selected_zip = zips[zip_index % len(zips)]
+else:
+    selected_zip = ''
+
+# screen = pygame.display.set_mode((WIDTH, HEIGHT))
+# surface = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+select_title: T.Union[pygame.Surface, None] = None
+select_wait_text = pygame.font.Font("resources/cmdysj.ttf", 50).render("加载中...", True, (255, 255, 255))
+
+archive = zipfile.ZipFile(selected_zip)
+for file_name in archive.namelist():
+    if file_name.split(".")[-1].lower() in ["jpg", "jpeg", "png", "bmp"]:
+        archive.extract(file_name, "cache")
+        # background = pygame.image.load(f"cache/{file_name}")
+
+        pil_blurred = Image.open(f"cache/{file_name}").filter(ImageFilter.GaussianBlur(radius=15))
+        # bright_enhancer = ImageEnhance.Brightness(pil_blurred)
+        # img = bright_enhancer.enhance(0.5)
+        # pil_blurred.convert("RGB").save("./cache/shot.jpg")
+
+        background = pygame.transform.smoothscale(
+            pygame.image.fromstring(pil_blurred.tobytes(), pil_blurred.size, "RGB"),
+            (WIDTH, HEIGHT)
+        )
+        select_title = font30.render(os.path.basename(selected_zip), True, (255, 255, 255), (50, 50, 50, 100))
+        break
+        # # img = Image.f
+        # background = pygame.image.frombuffer(archive.read(file_name), (100, 100), "RGB")
+
+#  = = = = = BEATMAP SELECT = = = = =
+
+#  = = = = = SERVER CONFIG = = = = =
 host = 'localhost'
 port = 1222
+client: T.Union[None, socket.socket] = None
 
 
 def send_to_server(msg: str):
@@ -186,29 +292,29 @@ def read_server():
     return string
 
 
-# AUTO_BOOT_SERVER = False
-AUTO_BOOT_SERVER = True
+def start_server():
+    global client
+    if AUTO_BOOT_SERVER:
+        try:
+            client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            client.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)  # 在客户端开启心跳维护
+            client.connect((host, port))
+            send_to_server("shutdown")
+            time.sleep(3)
+        except:
+            pass
 
-if AUTO_BOOT_SERVER:
-    try:
+        # 寻找java jdk路径
+
+        subprocess.Popen("\"C:/Program Files/Common Files/Oracle/Java/javapath/java\" org.xi2p.Server", shell=True)
         client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         client.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)  # 在客户端开启心跳维护
         client.connect((host, port))
-        send_to_server("shutdown")
-        time.sleep(3)
-    except:
-        pass
+    else:
+        client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        client.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)  # 在客户端开启心跳维护
+        client.connect((host, port))
 
-    # 寻找java jdk路径
 
-    subprocess.Popen("\"C:/Program Files/Common Files/Oracle/Java/javapath/java\" org.xi2p.Server", shell=True)
-    client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    client.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)  # 在客户端开启心跳维护
-    client.connect((host, port))
-else:
-    client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    client.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)  # 在客户端开启心跳维护
-    client.connect((host, port))
-
-if __name__ == '__main__':
-    print(Texture[Texture.EvalImg][Eval.GOOD, 25])
+start_server()
+#  = = = = = SERVER CONFIG = = = = =
