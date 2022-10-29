@@ -1,3 +1,5 @@
+import json
+
 from PIL import Image, ImageFilter, ImageEnhance
 import pygame
 import typing as T
@@ -99,14 +101,14 @@ class Texture:
                 continue
 
             self.id2texture[key] = pygame.transform.smoothscale(
-                self.id2texture[key], (self.id2texture[key].get_width() / 8, self.id2texture[key].get_height()/8)
+                self.id2texture[key], (self.id2texture[key].get_width() / 8, self.id2texture[key].get_height() / 8)
             )
 
         gray_bg = pygame.image.load("./resources/texture/gray.png")
 
         gray_bg = pygame.transform.scale(gray_bg,
-            (int(WIDTH), int(HEIGHT))
-        )
+                                         (int(WIDTH), int(HEIGHT))
+                                         )
 
         gray_bg.set_alpha(200)
 
@@ -123,7 +125,6 @@ class Texture:
 
 
 Texture = Texture()
-
 
 #  = = = = = GAME SETTINGS = = = = =
 DEBUG = True
@@ -143,6 +144,7 @@ TAP_SOUND = pygame.mixer.Sound("./resources/audio/tap.wav")
 DRAG_SOUND = pygame.mixer.Sound("./resources/audio/drag.wav")
 FLICK_SOUND = pygame.mixer.Sound("./resources/audio/flick.wav")
 
+font50 = pygame.font.Font("./resources/cmdysj.ttf", 50)
 font40 = pygame.font.Font("./resources/cmdysj.ttf", 40)
 font30 = pygame.font.Font("./resources/cmdysj.ttf", 30)
 font25 = pygame.font.Font("./resources/cmdysj.ttf", 25)
@@ -152,11 +154,15 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 surface = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
 pygame.display.set_caption("SimPhi v1.2.0 - Code by xi2p")
 pause_surface = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+welcome_text1 = font50.render("欢迎来到SimPhi!", True, (255, 255, 255))
+welcome_text2 = font30.render("初始化中...", True, (255, 255, 255))
 unpause_text = font30.render("Press Esc to unpause...", True, (200, 200, 200))
-name_text = font25.render("| ", True, (255, 255, 255))      # PLAYING时左下角
-title_text = font40.render("", True, (255, 255, 255))       # 其他时刻显示的标题
+name_text = font25.render("| ", True, (255, 255, 255))  # PLAYING时左下角
+title_text = font40.render("", True, (255, 255, 255))  # 其他时刻显示的标题
 level_text = font25.render("LEVEL. ?", True, (255, 255, 255))
 copyright_text = font20.render("SimPhi Project - Code by xi2p", True, (200, 200, 200))
+composer_text = font25.render("", True, (255, 255, 255))
+charter_text = font25.render("", True, (255, 255, 255))
 background: T.Union[pygame.Surface, None] = None
 
 # - - - MODIFIED IN END_1 - - -
@@ -172,6 +178,7 @@ perfect_num_text = font20.render(f"0", True, (255, 255, 255))
 good_num_text = font20.render("0", True, (255, 255, 255))
 bad_num_text = font20.render("0", True, (255, 255, 255))
 miss_num_text = font20.render("0", True, (255, 255, 255))
+back_text = font25.render("Press [Enter] to exit...", True, (255, 255, 255))
 # - - - MODIFIED IN END_1 - - -
 
 # - - - MODIFIED IN PLAYING_USER - - -
@@ -198,8 +205,8 @@ evalPainter: T.Any = None
 NOTE_NUM = 0
 DURATION = 0
 NAME = ''
-ARTIST = ''
-CHART = ''
+COMPOSER = ''
+CHARTER = ''
 LEVEL = ''
 IMAGE: os.PathLike
 SONG: os.PathLike
@@ -237,51 +244,93 @@ max_combo = 0
 #  = = = = = GAME DATA = = = = =
 
 #  = = = = = BEATMAP SELECT = = = = =
-if RESOURCES_DIR.endswith("/") or RESOURCES_DIR.endswith("\\"):
-    RESOURCES_DIR = RESOURCES_DIR[:-1]
+if not os.path.exists("./beatmaps"):
+    os.mkdir("./beatmaps")
+_beatmaps = os.listdir("./beatmaps")
+beatmaps = []
+beatmap_index = 0
 
-_zips = os.listdir(RESOURCES_DIR)
-zips = []
-zip_index = 0
+for _beatmap in _beatmaps:
+    _beatmap = "./beatmaps/" + _beatmap
+    if os.path.isdir(_beatmap):
+        beatmaps.append(_beatmap)
 
-for _zip in _zips:
-    _zip = RESOURCES_DIR + os.sep + _zip
-    if zipfile.is_zipfile(_zip):
-        zips.append(_zip)
-
-if zips:
-    selected_zip = zips[zip_index % len(zips)]
+if beatmaps:
+    selected_beatmap = beatmaps[beatmap_index % len(beatmaps)]
 else:
-    selected_zip = ''
+    selected_beatmap = ''
 
 # screen = pygame.display.set_mode((WIDTH, HEIGHT))
 # surface = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
 select_title: T.Union[pygame.Surface, None] = None
 select_wait_text = pygame.font.Font("resources/cmdysj.ttf", 50).render("加载中...", True, (255, 255, 255))
+select_import_text1 = pygame.font.Font("resources/cmdysj.ttf", 20).render("按下[i]以导入铺面      "
+                                                                          "按下[d]以删除铺面       ",
+                                                                          True,
+                                                                          (255, 255, 255),
+                                                                          (100, 100, 100, 100))
 
-archive = zipfile.ZipFile(selected_zip)
-for file_name in archive.namelist():
-    if file_name.split(".")[-1].lower() in ["jpg", "jpeg", "png", "bmp"]:
-        archive.extract(file_name, "cache")
-        # background = pygame.image.load(f"cache/{file_name}")
+select_import_text2 = pygame.font.Font("resources/cmdysj.ttf", 20).render("按下[Enter]以开始    "
+                                                                          "按下[↑↓]以切换模式",
+                                                                          True,
+                                                                          (255, 255, 255),
+                                                                          (100, 100, 100, 100))
 
-        pil_blurred = Image.open(f"cache/{file_name}").filter(ImageFilter.GaussianBlur(radius=15))
-        # bright_enhancer = ImageEnhance.Brightness(pil_blurred)
-        # img = bright_enhancer.enhance(0.5)
-        # pil_blurred.convert("RGB").save("./cache/shot.jpg")
+select_import_text3 = pygame.font.Font("resources/cmdysj.ttf", 20).render("按下[←→]以切换铺面    "
+                                                                          "                                         ",
+                                                                          True,
+                                                                          (255, 255, 255),
+                                                                          (100, 100, 100, 100))
 
-        background = pygame.transform.smoothscale(
-            pygame.image.fromstring(pil_blurred.tobytes(), pil_blurred.size, "RGB"),
-            (WIDTH, HEIGHT)
-        )
-        select_title = font30.render(os.path.basename(selected_zip), True, (255, 255, 255), (50, 50, 50, 100))
-        break
-        # # img = Image.f
-        # background = pygame.image.frombuffer(archive.read(file_name), (100, 100), "RGB")
+select_importing_text = pygame.font.Font("resources/cmdysj.ttf", 50).render("导入中...",
+                                                                            True,
+                                                                            (255, 255, 255))
 
+if selected_beatmap:
+    for file_name in os.listdir(selected_beatmap):
+        if file_name.split(".")[-1].lower() in ["jpg", "jpeg", "png", "bmp"]:
+            # background = pygame.image.load(f"cache/{file_name}")
+
+            pil_blurred = Image.open(f"{selected_beatmap}/{file_name}").convert("RGB").filter(
+                ImageFilter.GaussianBlur(radius=15))
+            bright_enhancer = ImageEnhance.Brightness(pil_blurred)
+            pil_blurred = bright_enhancer.enhance(0.5)
+
+            background = pygame.transform.smoothscale(
+                pygame.image.fromstring(pil_blurred.tobytes(), pil_blurred.size, "RGB"),
+                (WIDTH, HEIGHT)
+            )
+            break
+            # # img = Image.f
+            # background = pygame.image.frombuffer(archive.read(file_name), (100, 100), "RGB")
+
+    for file_name in os.listdir(selected_beatmap):
+        if file_name.split(".")[-1].lower() in ["json", "pec", "mc"]:
+            fp = open(f"{selected_beatmap}/{file_name}", 'r', encoding="UTF-8")
+            chart_json = json.load(fp)
+            fp.close()
+            # 加载基本信息
+            NAME = chart_json["META"]["name"]
+            COMPOSER = chart_json["META"]["composer"]
+            CHARTER = chart_json["META"]["charter"]
+            LEVEL = chart_json["META"]["level"]
+
+            select_title = font50.render(NAME, True, (255, 255, 255), (128, 128, 128, 128))
+            composer_text = font30.render("Composer: " + COMPOSER,
+                                          True, (255, 255, 255))
+            charter_text = font30.render("Charter: " + CHARTER,
+                                         True, (255, 255, 255))
+            level_text = font30.render(LEVEL,
+                                       True, (255, 255, 255))
+            break
 #  = = = = = BEATMAP SELECT = = = = =
 
 #  = = = = = SERVER CONFIG = = = = =
+screen.blit(welcome_text1, (WIDTH/2-welcome_text1.get_width()/2, HEIGHT/2-welcome_text1.get_height()/2 - 30))
+screen.blit(welcome_text2, (WIDTH/2-welcome_text2.get_width()/2, HEIGHT/2-welcome_text2.get_height()/2 + 10))
+screen.blit(copyright_text, (WIDTH - copyright_text.get_width() - 5,
+                                        HEIGHT - copyright_text.get_height() - 5))
+pygame.display.flip()
 host = 'localhost'
 port = 1222
 client: T.Union[None, socket.socket] = None

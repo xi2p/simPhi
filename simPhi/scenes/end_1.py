@@ -1,3 +1,4 @@
+import os
 import pygame
 import sys
 import core
@@ -28,8 +29,10 @@ class End1:
 
         if time.time() - self.start > core.END_DURATION_1:
             core.scene = core.END_2
-            core.background_clear = pygame.transform.smoothscale(pygame.image.load(core.IMAGE),
-                                                                 (core.WIDTH * 0.4, core.HEIGHT * 0.5))
+            core.background_clear = pygame.transform.smoothscale(
+                pygame.image.load(core.selected_beatmap + os.sep + core.IMAGE),
+                (core.WIDTH * 0.4, core.HEIGHT * 0.5)
+            )
             core.t2x = easing.code2FuncDict[4](0, core.END_DURATION_2, core.WIDTH / 2, 0)
             if core.MODE == "autoplay":
                 core.max_combo_text = core.font20.render(f"AUTOPLAY", True, (240, 10, 100))

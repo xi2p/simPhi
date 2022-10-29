@@ -43,6 +43,8 @@ class End2:
 
         passed = time.time() - self.start
         if passed > core.END_DURATION_2:
+            core.surface.blit(core.back_text, (core.WIDTH * 0.55,
+                                               core.HEIGHT * 0.73))
             passed = core.END_DURATION_2
 
         delta_x = core.t2x.calculate(passed)
