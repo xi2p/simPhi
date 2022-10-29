@@ -40,14 +40,14 @@ def convert(pec_path, rpe_path):
         "BPMList": [],
         "META": {
             "RPEVersion": 100,
-            "background": "Unknown.jpg",
-            "charter": "Unknown",
-            "composer": "Unknown",
-            "id": "10000001",
-            "level": "Unknown",
-            "name": "Unknown",
+            "background": "",
+            "charter": "",
+            "composer": "",
+            "id": "",
+            "level": "",
+            "name": "",
             "offset": int(pec_file.readline().strip())-175,
-            "song": "Unknown.mp3"
+            "song": ""
         },
         "judgeLineGroup": ["Default"],
         "judgeLineList": []

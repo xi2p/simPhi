@@ -1,9 +1,9 @@
 import json
 import os
-import shutil
+# import shutil
 
 
-def convert(chart):
+def convert(chart, dest):
     dir_path = os.path.dirname(chart)
 
     song = ''
@@ -150,15 +150,15 @@ def convert(chart):
             "startTime": beat
         })
 
-    if os.path.exists(f"./cache/m2pCache"):
-        shutil.rmtree(f"./cache/m2pCache")
+    # if os.path.exists(f"./cache/m2pCache"):
+    #     shutil.rmtree(f"./cache/m2pCache")
 
-    os.mkdir(f"./cache/m2pCache")
+    # os.mkdir(f"./cache/m2pCache")
 
-    shutil.copy(dir_path + os.sep + song, f"./cache/m2pCache")
-    shutil.copy(dir_path + os.sep + picture, f"./cache/m2pCache")
+    # shutil.copy(dir_path + os.sep + song, f"./cache/m2pCache")
+    # shutil.copy(dir_path + os.sep + picture, f"./cache/m2pCache")
 
-    with open(f"./cache/m2pCache/chart.json", "w") as f:
+    with open(dest, "w") as f:
         json.dump(rpe, f)
 
 

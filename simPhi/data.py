@@ -4,12 +4,11 @@ import json.decoder
 import shutil
 import core
 import alterobj
-import element
 import os
 from json import load
 import zipfile
 
-import mc2phi.main
+import mc2rpe
 import pec2rpe
 import hashlib
 import json2rpe
@@ -166,7 +165,7 @@ def is_mc(mc_path):
         return True
     except:
         return False
-    
+
 
 def load_dir(dir_path):
     if not os.path.exists("./cache/temp"):
@@ -231,7 +230,7 @@ def load_zip(zip_dir):
     chart = ''
     song = ''
     picture = ''
-    level = "Unknown. ?"
+    level = ""
     name = ''
 
     if os.path.exists("./cache/temp/info.txt"):
@@ -406,7 +405,7 @@ def load_zip(zip_dir):
                 except:
                     try:
                         shutil.copy(f"./cache/temp/{chart}", f"./cache/{md5}")
-                        mc2phi.main.convert(f"./cache/{md5}")
+                        mc2rpe.convert(f"./cache/{md5}")
                         shutil.copy("./cache/m2pCache/chart.json", f"./cache/{md5}")
                         # os.remove(f"./cache/temp/{chart}")
                         load_rpe("./cache/m2pCache/chart.json")
@@ -425,28 +424,28 @@ def load_zip(zip_dir):
         raise e
 
 
-def load_beatmap(path):
-    if os.path.isdir(path):
-        load_dir(path)
-    else:
-        try:
-            load_zip(path)
-        except zipfile.BadZipFile:
-            mc2phi.main.convert(path)
-            print("MC FORMAT DETECTED")
-            load_beatmap("./cache/m2pCache")
+# def load_beatmap(path):
+#     if os.path.isdir(path):
+#         load_dir(path)
+#     else:
+#         try:
+#             load_zip(path)
+#         except zipfile.BadZipFile:
+#             mc2rpe.convert(path)
+#             print("MC FORMAT DETECTED")
+#             load_beatmap("./cache/m2pCache")
 
 
-def import_beatmap(path):
-    if os.path.isdir(path):
-        load_dir(path)
-    else:
-        try:
-            load_zip(path)
-        except zipfile.BadZipFile:
-            mc2phi.main.convert(path)
-            print("MC FORMAT DETECTED")
-            import_beatmap("./cache/m2pCache")
+# def import_beatmap(path):
+#     if os.path.isdir(path):
+#         load_dir(path)
+#     else:
+#         try:
+#             load_zip(path)
+#         except zipfile.BadZipFile:
+#             mc2rpe.convert(path)
+#             print("MC FORMAT DETECTED")
+#             import_beatmap("./cache/m2pCache")
 
 
 def import_zip(zip_dir):
@@ -465,8 +464,8 @@ def import_zip(zip_dir):
     md5 = file_md5.hexdigest()
     # print(md5)
 
-    if os.path.exists(f"./cache/{md5}"):
-        shutil.rmtree(f"./cache/{md5}")
+    if os.path.exists(f"./beatmaps/{md5}"):
+        shutil.rmtree(f"./beatmaps/{md5}")
 
     if os.path.exists("./cache/temp"):
         shutil.rmtree("./cache/temp")
@@ -484,8 +483,11 @@ def import_zip(zip_dir):
     chart = ''
     song = ''
     picture = ''
-    level = "Unknown. ?"
     name = ''
+    level = ''
+    composer = ''
+    illustrator = ''
+    charter = ''
 
     if os.path.exists("./cache/temp/info.txt"):
         try:
@@ -505,6 +507,10 @@ def import_zip(zip_dir):
                         name = value
                     elif key == "Level":
                         level = value
+                    elif key == "Composer":
+                        composer = value
+                    elif key == "Charter":
+                        charter = value
                     line = f.readline()
         except UnicodeDecodeError:
             with open("./cache/temp/info.txt", "r", encoding="utf-8") as f:
@@ -523,6 +529,10 @@ def import_zip(zip_dir):
                         name = value
                     elif key == "Level":
                         level = value
+                    elif key == "Composer":
+                        composer = value
+                    elif key == "Charter":
+                        chart = value
                     line = f.readline()
 
     elif os.path.exists("./cache/temp/info.csv"):
@@ -541,6 +551,12 @@ def import_zip(zip_dir):
                 picture = values[2]
                 name = values[6]
                 level = values[7]
+
+                illustrator = values[8]
+                # rpe META 里没有曲绘师
+                # 向所有曲绘师致敬
+
+                charter = values[9]
         except UnicodeDecodeError:
             with open("./cache/temp/info.csv", "r", encoding="utf-8") as f:
                 csv_ptr = csv.reader(f)
@@ -556,13 +572,16 @@ def import_zip(zip_dir):
                 picture = values[2]
                 name = values[6]
                 level = values[7]
+                illustrator = values[8]
+                charter = values[9]
 
-    if not picture:
-        for file in os.listdir("./cache/temp"):
-            if file.split(".")[-1].lower() in ["jpg", "jpeg", "png", "bmp"]:
-                picture = file
-
-
+    for file in os.listdir("./cache/temp"):
+        if file.split(".")[-1].lower() in ["jpg", "jpeg", "png", "bmp"] and not picture:
+            picture = file
+        elif file.split(".")[-1].lower() in ["json", "pec", "mc"] and not chart:
+            chart = file
+        elif file.split(".")[-1].lower() in ["mp3", "ogg", "wav", "aac"] and not song:
+            song = file
     print("done")
 
     print("copying files ...    ", end='')
@@ -582,81 +601,53 @@ def import_zip(zip_dir):
                     picture = file
                 elif file.split(".")[-1].lower() in ["json", "pec", "mc"]:
                     chart = file
-                    name = '.'.join(file.split(".")[:-1])
                 elif file.split(".")[-1].lower() in ["mp3", "ogg", "wav", "aac"]:
                     song = file
-                    print("audio:", song)
 
             shutil.copy(f"./cache/temp/{song}", f"./beatmaps/{md5}")
             shutil.copy(f"./cache/temp/{picture}", f"./beatmaps/{md5}")
 
         print("done")
 
-        print("decoding chart file ...    ", end='')
+        print("converting chart to RPE format ...    ", end='')
 
-        try:
-            # 尝试用三种格式去加载
-            load_rpe(f"./cache/temp/{chart}")
-            print("RPE FORMAT DETECTED")
+        if is_rpe(f"./cache/temp/{chart}"):
+            print("[RPE FORMAT DETECTED]    ", end='')
+            shutil.copy(f"./cache/temp/{chart}", f"./beatmaps/{md5}")
+        else:
+            if is_pec(f"./cache/temp/{chart}"):
+                print("[PEC FORMAT DETECTED]    ", end='')
+                pec2rpe.convert(f"./cache/temp/{chart}", f"./beatmaps/{md5}/{chart}")
+            elif is_pigeon(f"./cache/temp/{chart}"):
+                print("[PIGEON FORMAT DETECTED]    ", end='')
+                json2rpe.convert(f"./cache/temp/{chart}", f"./beatmaps/{md5}/{chart}")
+            elif is_mc(f"./cache/temp/{chart}"):
+                print("[MC FORMAT DETECTED]    ", end='')
+                mc2rpe.convert(f"./cache/temp/{chart}", f"./beatmaps/{md5}/{chart}")
 
-            # rpe 解析成功
-            shutil.copy(f"./cache/temp/{chart}", f"./beatmaps/{md5}/chart.json")
+        with open(f"./beatmaps/{md5}/{chart}", "r") as f:
+            beatmap_json = json.load(f)
 
-        except:
-            # 不是rpe格式
-            try:
-                pec2rpe.convert(f"./cache/temp/{chart}", "./cache/chart.json")
-                print("PEC FORMAT DETECTED")
-                # pec 解析成功
+        if not beatmap_json["META"]["background"]:
+            beatmap_json["META"]["background"] = picture
 
-                shutil.copy("./cache/chart.json", f"./beatmaps/{md5}/chart.json")
+        if not beatmap_json["META"]["charter"]:
+            beatmap_json["META"]["charter"] = charter
 
-                # 补全信息
-                with open(f"./beatmaps/{md5}/chart.json", "r", encoding="utf-8") as f:
-                    chart_json = json.load(f)
+        if not beatmap_json["META"]["composer"]:
+            beatmap_json["META"]["composer"] = composer
 
-                chart_json["META"]["level"] = level
-                chart_json["META"]["song"] = song
-                chart_json["META"]["background"] = picture
-                chart_json["META"]["name"] = name
+        if not beatmap_json["META"]["level"]:
+            beatmap_json["META"]["level"] = level
 
-                with open(f"./beatmaps/{md5}/chart.json", "w", encoding="utf-8") as f:
-                    json.dump(chart_json, f)
+        if not beatmap_json["META"]["name"]:
+            beatmap_json["META"]["name"] = name
 
-                load_rpe(f"./beatmaps/{md5}/chart.json")
+        if not beatmap_json["META"]["song"]:
+            beatmap_json["META"]["song"] = song
 
-            except:
-                try:
-                    json2rpe.convert(f"./cache/temp/{chart}", "./cache/chart.json")
-                    print("JSON FORMAT DETECTED")
-                    # 官铺 json 解析成功
-
-                    shutil.copy("./cache/chart.json", f"./beatmaps/{md5}/chart.json")
-
-                    # 补全信息
-                    with open(f"./beatmaps/{md5}/chart.json", "r", encoding="utf-8") as f:
-                        chart_json = json.load(f)
-
-                    chart_json["META"]["level"] = level
-                    chart_json["META"]["song"] = song
-                    chart_json["META"]["background"] = picture
-                    chart_json["META"]["name"] = name
-
-                    with open(f"./beatmaps/{md5}/chart.json", "w", encoding="utf-8") as f:
-                        json.dump(chart_json, f)
-
-                    load_rpe(f"./beatmaps/{md5}/chart.json")
-                except:
-                    try:
-                        shutil.copy(f"./cache/temp/{chart}", f"./beatmaps/{md5}")
-                        mc2phi.main.convert(f"./beatmaps/{md5}")
-                        shutil.copy("./cache/m2pCache/chart.json", f"./beatmaps/{md5}")
-                        # os.remove(f"./cache/temp/{chart}")
-                        load_rpe("./cache/m2pCache/chart.json")
-                    except:
-                        raise ValueError(
-                            "Unsupported chart format."
-                        )
+        with open(f"./beatmaps/{md5}/{chart}", "w") as f:
+            json.dump(beatmap_json, f)
 
         print("done")
         return 0
@@ -665,6 +656,8 @@ def import_zip(zip_dir):
         shutil.rmtree(f"./beatmaps/{md5}")
         raise e
 
+
 if __name__ == '__main__':
     # load_dir("resources/56769032")
-    pec2rpe.convert("./resources/56769032/56769032.json", "dfksj")
+    # pec2rpe.convert("./resources/56769032/56769032.json", "dfksj")
+    import_zip("../mc2phi/pupa.zip")
