@@ -1,7 +1,7 @@
 import pygame
 import sys
 import core
-from core import CONTINUE, title_text, copyright_text
+from core import CONTINUE
 import time
 
 
@@ -58,11 +58,11 @@ class Prepare:
         else:
             alpha = 255
 
-        core.surface.blit(title_text, (core.WIDTH / 2 - title_text.get_width() / 2,
-                                       core.HEIGHT / 2 - title_text.get_height() / 2 - 50))
+        core.surface.blit(core.title_text, (core.WIDTH / 2 - core.title_text.get_width() / 2,
+                                            core.HEIGHT / 2 - core.title_text.get_height() / 2 - 50))
 
-        core.surface.blit(copyright_text, (core.WIDTH - copyright_text.get_width() - 5,
-                                           core.HEIGHT - copyright_text.get_height() - 5))
+        core.surface.blit(core.copyright_text, (core.WIDTH - core.copyright_text.get_width() - 5,
+                                                core.HEIGHT - core.copyright_text.get_height() - 5))
 
         core.surface.set_alpha(alpha)
 

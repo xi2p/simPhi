@@ -95,6 +95,7 @@ class SelectBeatmap:
                     core.name_text = core.font25.render("| " + core.NAME, True, (255, 255, 255))
                     core.level_text = core.font25.render(core.LEVEL, True, (255, 255, 255))
                     core.title_text = core.font40.render(core.NAME, True, (255, 255, 255))
+                    # core.title_text = core.font40.render(core.NAME, True, (255, 255, 255))
                     pygame.mixer.music.load(core.SONG)
                     core.DURATION = tinytag.TinyTag.get(core.SONG).duration
                     core.beat = core.BeatObject.get_value((-core.OFFSET / 1000) / 60)

@@ -54,7 +54,7 @@ class End1:
                 core.bad_num_text = core.font20.render("0", True, (255, 255, 255))
                 core.miss_num_text = core.font20.render("0", True, (255, 255, 255))
             else:
-                core.send_to_server("ei")
+                # core.send_to_server("ei ")
                 if core.score == 1000000:
                     img_name = "phi"
                 elif core.score >= 950000:
@@ -73,7 +73,7 @@ class End1:
                 else:
                     img_name = "f"
 
-                core.eval_image = pygame.image.load(f"./resources/texture/{img_name}.png")
+                core.phi_image = pygame.image.load(f"./resources/texture/{img_name}.png")
                 core.score_text = core.font40.render(f"{core.score}".rjust(7, "0"), True, (255, 255, 255))
                 core.max_combo_text = core.font20.render(f"max combo: {core.max_combo}", True, (255, 255, 255))
 
