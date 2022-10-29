@@ -19,8 +19,6 @@ class SelectBeatmap:
                 core.send_to_server("shutdown")
                 sys.exit(0)
             if event.type == pygame.KEYDOWN:
-                print(event.scancode)
-
                 if event.scancode == 80:
                     core.surface.fill((128, 128, 128, 100))
                     core.surface.blit(core.select_wait_text, (core.WIDTH / 2 - core.select_wait_text.get_width() / 2,

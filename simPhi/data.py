@@ -85,17 +85,88 @@ def load_rpe(rpe_path):
     print('done')
 
 
-# def load_pec(dir_path):
-#     files = os.listdir(dir_path)
-#
-#     _id = random.randint(10000000, 99999999)
-#     for file in os.listdir("./cache"):
-#         if file.endswith(".json") and file.startswith("cache_"):
-#             os.remove(f"./cache/{file}")
-#     print(f"cache id: {_id}")
-#     pec2rpe.convert(pec_path, f"./cache/cache_{_id}.json")
-#     load_rpe(f"./cache/cache_{_id}.json")
+def is_rpe(rpe_path):
+    try:
+        fp = open(rpe_path, 'r', encoding="UTF-8")
+        chart_json = load(fp)
+        fp.close()
 
+        # 检查基本信息
+        _ = chart_json["META"]["name"]
+        _ = chart_json["META"]["composer"]
+        _ = chart_json["META"]["charter"]
+        _ = chart_json["META"]["level"]
+        _ = chart_json["META"]["background"]
+        _ = chart_json["META"]["song"]
+        _ = chart_json["META"]["offset"]
+
+        # 加载 秒拍转换
+        _ = alterobj.BeatObject(
+            chart_json["BPMList"]
+        )
+
+        _ = chart_json['BPMList'][0]['bpm']
+
+        # 检查一下文件头就差不多了吧
+        return True
+    except:
+        return False
+
+
+def is_pec(pec_path):
+    pec_file = open(pec_path, "r", encoding="UTF-8")
+    line = pec_file.readline().strip()
+    pec_file.close()
+
+    return line.isdigit()
+
+
+def is_pigeon(json_path):
+    try:
+        a = json_path
+
+        file_json = open(a, "r", encoding="utf-8")
+        file_json = json.load(file_json)
+
+        # 写入bpm
+        _ = {"bpm": file_json["judgeLineList"][0]["bpm"], "startTime": [0, 0, 1]}
+        # 遍历
+        count = 0
+        for judgeline in file_json["judgeLineList"][:3]:
+            # 判定线不透明度
+            _ = judgeline["judgeLineDisappearEvents"]
+            _ = judgeline["judgeLineMoveEvents"]
+            _ = judgeline["judgeLineRotateEvents"]
+            _ = judgeline["speedEvents"]
+            _ = judgeline["notesAbove"]
+            _ = judgeline["notesBelow"]
+        return True
+    except:
+        return False
+
+
+def is_mc(mc_path):
+    try:
+        with open(mc_path, "r") as f:
+            mc = json.load(f)
+
+        _ = {
+                "charter": mc["meta"]["creator"],
+                "composer": mc["meta"]["song"]["artist"],
+                "id": f"m.{mc['meta']['id']}",
+                "level": mc["meta"]["version"],
+                "name": mc["meta"]["song"]["title"],
+                "offset": -mc["note"][-1]["offset"],
+            }
+
+        _ = mc["meta"]["mode_ext"]["column"]
+
+        # 检查一下文件头就好
+
+        return True
+    except:
+        return False
+    
 
 def load_dir(dir_path):
     if not os.path.exists("./cache/temp"):
@@ -365,6 +436,234 @@ def load_beatmap(path):
             print("MC FORMAT DETECTED")
             load_beatmap("./cache/m2pCache")
 
+
+def import_beatmap(path):
+    if os.path.isdir(path):
+        load_dir(path)
+    else:
+        try:
+            load_zip(path)
+        except zipfile.BadZipFile:
+            mc2phi.main.convert(path)
+            print("MC FORMAT DETECTED")
+            import_beatmap("./cache/m2pCache")
+
+
+def import_zip(zip_dir):
+    print(f"importing file: {zip_dir}")
+    if not zipfile.is_zipfile(zip_dir):
+        print("Not a zip file!")
+        raise zipfile.BadZipFile(
+            "Not a zip file!"
+        )
+    print(f"checking zip md5 ...    ", end="")
+    # 先验证md5
+    file_object = open(zip_dir, 'rb')
+    file_content = file_object.read()
+    file_object.close()
+    file_md5 = hashlib.md5(file_content)
+    md5 = file_md5.hexdigest()
+    # print(md5)
+
+    if os.path.exists(f"./cache/{md5}"):
+        shutil.rmtree(f"./cache/{md5}")
+
+    if os.path.exists("./cache/temp"):
+        shutil.rmtree("./cache/temp")
+
+    os.makedirs("./cache/temp")
+
+    print("extracting zip files ...    ", end='')
+    with zipfile.ZipFile(zip_dir, mode="r") as temp_zip:
+        temp_zip.extractall("./cache/temp")
+    print("done")
+
+    print("reading files ...    ", end='')
+
+    # 读取 info, 获取铺面文件路径
+    chart = ''
+    song = ''
+    picture = ''
+    level = "Unknown. ?"
+    name = ''
+
+    if os.path.exists("./cache/temp/info.txt"):
+        try:
+            with open("./cache/temp/info.txt", "r", encoding="gbk") as f:
+                # 第一行是 #
+                f.readline()
+                line = f.readline()
+                while line:
+                    key, value = line.strip().split(": ")
+                    if key == "Chart":
+                        chart = value
+                    elif key == "Picture":
+                        picture = value
+                    elif key == "Song":
+                        song = value
+                    elif key == "Name":
+                        name = value
+                    elif key == "Level":
+                        level = value
+                    line = f.readline()
+        except UnicodeDecodeError:
+            with open("./cache/temp/info.txt", "r", encoding="utf-8") as f:
+                # 第一行是 #
+                f.readline()
+                line = f.readline()
+                while line:
+                    key, value = line.strip().split(": ")
+                    if key == "Chart":
+                        chart = value
+                    elif key == "Picture":
+                        picture = value
+                    elif key == "Song":
+                        song = value
+                    elif key == "Name":
+                        name = value
+                    elif key == "Level":
+                        level = value
+                    line = f.readline()
+
+    elif os.path.exists("./cache/temp/info.csv"):
+        try:
+            with open("./cache/temp/info.csv", "r", encoding="gbk") as f:
+                csv_ptr = csv.reader(f)
+                next(csv_ptr)
+                values = next(csv_ptr)
+                try:
+                    values = next(csv_ptr)
+                except StopIteration:
+                    # 只有两行数据
+                    pass
+                chart = values[0]
+                song = values[1]
+                picture = values[2]
+                name = values[6]
+                level = values[7]
+        except UnicodeDecodeError:
+            with open("./cache/temp/info.csv", "r", encoding="utf-8") as f:
+                csv_ptr = csv.reader(f)
+                next(csv_ptr)
+                values = next(csv_ptr)
+                try:
+                    values = next(csv_ptr)
+                except StopIteration:
+                    # 只有两行数据
+                    pass
+                chart = values[0]
+                song = values[1]
+                picture = values[2]
+                name = values[6]
+                level = values[7]
+
+    if not picture:
+        for file in os.listdir("./cache/temp"):
+            if file.split(".")[-1].lower() in ["jpg", "jpeg", "png", "bmp"]:
+                picture = file
+
+
+    print("done")
+
+    print("copying files ...    ", end='')
+    print("audio:", song)
+    try:
+        os.mkdir(f"./beatmaps/{md5}")
+
+        try:
+            shutil.copy(f"./cache/temp/{song}", f"./beatmaps/{md5}")
+            shutil.copy(f"./cache/temp/{picture}", f"./beatmaps/{md5}")
+        except FileNotFoundError:
+            print("error")
+            # 有可能是解码异常
+            # 用万能找文件法再找一次
+            for file in os.listdir("./cache/temp"):
+                if file.split(".")[-1].lower() in ["jpg", "jpeg", "png", "bmp"]:
+                    picture = file
+                elif file.split(".")[-1].lower() in ["json", "pec", "mc"]:
+                    chart = file
+                    name = '.'.join(file.split(".")[:-1])
+                elif file.split(".")[-1].lower() in ["mp3", "ogg", "wav", "aac"]:
+                    song = file
+                    print("audio:", song)
+
+            shutil.copy(f"./cache/temp/{song}", f"./beatmaps/{md5}")
+            shutil.copy(f"./cache/temp/{picture}", f"./beatmaps/{md5}")
+
+        print("done")
+
+        print("decoding chart file ...    ", end='')
+
+        try:
+            # 尝试用三种格式去加载
+            load_rpe(f"./cache/temp/{chart}")
+            print("RPE FORMAT DETECTED")
+
+            # rpe 解析成功
+            shutil.copy(f"./cache/temp/{chart}", f"./beatmaps/{md5}/chart.json")
+
+        except:
+            # 不是rpe格式
+            try:
+                pec2rpe.convert(f"./cache/temp/{chart}", "./cache/chart.json")
+                print("PEC FORMAT DETECTED")
+                # pec 解析成功
+
+                shutil.copy("./cache/chart.json", f"./beatmaps/{md5}/chart.json")
+
+                # 补全信息
+                with open(f"./beatmaps/{md5}/chart.json", "r", encoding="utf-8") as f:
+                    chart_json = json.load(f)
+
+                chart_json["META"]["level"] = level
+                chart_json["META"]["song"] = song
+                chart_json["META"]["background"] = picture
+                chart_json["META"]["name"] = name
+
+                with open(f"./beatmaps/{md5}/chart.json", "w", encoding="utf-8") as f:
+                    json.dump(chart_json, f)
+
+                load_rpe(f"./beatmaps/{md5}/chart.json")
+
+            except:
+                try:
+                    json2rpe.convert(f"./cache/temp/{chart}", "./cache/chart.json")
+                    print("JSON FORMAT DETECTED")
+                    # 官铺 json 解析成功
+
+                    shutil.copy("./cache/chart.json", f"./beatmaps/{md5}/chart.json")
+
+                    # 补全信息
+                    with open(f"./beatmaps/{md5}/chart.json", "r", encoding="utf-8") as f:
+                        chart_json = json.load(f)
+
+                    chart_json["META"]["level"] = level
+                    chart_json["META"]["song"] = song
+                    chart_json["META"]["background"] = picture
+                    chart_json["META"]["name"] = name
+
+                    with open(f"./beatmaps/{md5}/chart.json", "w", encoding="utf-8") as f:
+                        json.dump(chart_json, f)
+
+                    load_rpe(f"./beatmaps/{md5}/chart.json")
+                except:
+                    try:
+                        shutil.copy(f"./cache/temp/{chart}", f"./beatmaps/{md5}")
+                        mc2phi.main.convert(f"./beatmaps/{md5}")
+                        shutil.copy("./cache/m2pCache/chart.json", f"./beatmaps/{md5}")
+                        # os.remove(f"./cache/temp/{chart}")
+                        load_rpe("./cache/m2pCache/chart.json")
+                    except:
+                        raise ValueError(
+                            "Unsupported chart format."
+                        )
+
+        print("done")
+        return 0
+
+    except Exception as e:
+        shutil.rmtree(f"./beatmaps/{md5}")
+        raise e
 
 if __name__ == '__main__':
     # load_dir("resources/56769032")

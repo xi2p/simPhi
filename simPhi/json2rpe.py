@@ -4,7 +4,6 @@ import math
 
 def convert(json_path, rpe_path):
     a = json_path
-    # b = input("希望导出的rpe json名称:\n")
     b = rpe_path
 
     file_json = open(a, "r", encoding="utf-8")
@@ -26,12 +25,6 @@ def convert(json_path, rpe_path):
         "judgeLineList": []
     }
     # 写入info.txt
-    info = "#\nName: {}\nPath: {}\nSong: {}\nPicture: {}\nChart: {}\nLevel: {}\nComposer: {}\nCharter: {}".format(
-        rpe["META"]["name"], rpe["META"]["id"], rpe["META"]["song"], rpe["META"]["background"], b, rpe["META"]["level"],
-        rpe["META"]["composer"], rpe["META"]["charter"])
-    # info_txt = open("info.txt", "w", encoding="utf-8")
-    # info_txt.write(info)
-    # info_txt.close()
 
     # 写入bpm
     rpe["BPMList"].append({"bpm": file_json["judgeLineList"][0]["bpm"], "startTime": [0, 0, 1]})
