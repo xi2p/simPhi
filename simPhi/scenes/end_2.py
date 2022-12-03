@@ -136,7 +136,7 @@ class End2:
                           (core.WIDTH - core.copyright_text.get_width() - 5,
                            core.HEIGHT - core.copyright_text.get_height() - 5))
 
-        core.surface.set_alpha(200)
+
         # ---------- DISPLAY ----------
 
         # ---------- REFRESH ----------

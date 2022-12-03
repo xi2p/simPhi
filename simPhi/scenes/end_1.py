@@ -29,7 +29,7 @@ class End1:
 
         if time.time() - self.start > core.END_DURATION_1:
             core.scene = core.END_2
-            core.background_clear = pygame.transform.smoothscale(
+            core.background_clear = pygame.transform.scale(
                 pygame.image.load(core.selected_beatmap + os.sep + core.IMAGE),
                 (core.WIDTH * 0.4, core.HEIGHT * 0.5)
             )

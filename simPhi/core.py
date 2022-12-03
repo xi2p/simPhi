@@ -152,11 +152,13 @@ font20 = pygame.font.Font("./resources/cmdysj.ttf", 20)
 
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 surface = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+# surface.set_alpha(200)
 pygame.display.set_caption("SimPhi v1.2.0 - Code by xi2p")
 pause_surface = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
 welcome_text1 = font50.render("欢迎来到SimPhi!", True, (255, 255, 255))
 welcome_text2 = font30.render("初始化中...", True, (255, 255, 255))
-unpause_text = font30.render("Press Esc to unpause...", True, (200, 200, 200))
+unpause_text_1 = font30.render("Press Esc to unpause...", True, (200, 200, 200))
+unpause_text_2 = font30.render("[Esc] Continue    [Q] Quit", True, (200, 200, 200))
 name_text = font25.render("| ", True, (255, 255, 255))  # PLAYING时左下角
 title_text = font40.render("", True, (255, 255, 255))  # 其他时刻显示的标题
 level_text = font25.render("LEVEL. ?", True, (255, 255, 255))
@@ -267,20 +269,17 @@ select_wait_text = pygame.font.Font("resources/cmdysj.ttf", 50).render("加载�
 select_import_text1 = pygame.font.Font("resources/cmdysj.ttf", 20).render("按下[i]以导入铺面      "
                                                                           "按下[d]以删除铺面       ",
                                                                           True,
-                                                                          (255, 255, 255),
-                                                                          (100, 100, 100, 100))
+                                                                          (255, 255, 255),)
 
 select_import_text2 = pygame.font.Font("resources/cmdysj.ttf", 20).render("按下[Enter]以开始    "
                                                                           "按下[↑↓]以切换模式",
                                                                           True,
-                                                                          (255, 255, 255),
-                                                                          (100, 100, 100, 100))
+                                                                          (255, 255, 255),)
 
 select_import_text3 = pygame.font.Font("resources/cmdysj.ttf", 20).render("按下[←→]以切换铺面    "
                                                                           "                                         ",
                                                                           True,
-                                                                          (255, 255, 255),
-                                                                          (100, 100, 100, 100))
+                                                                          (255, 255, 255),)
 
 select_importing_text = pygame.font.Font("resources/cmdysj.ttf", 50).render("导入中...",
                                                                             True,

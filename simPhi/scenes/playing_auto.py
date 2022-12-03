@@ -42,6 +42,11 @@ class PLAYING:
 
                     else:
                         pygame.mixer.music.unpause()
+                elif event.scancode == 20:
+                    # Q
+                    core.scene = core.SELECT
+                    core.PAUSE = False
+                    return CONTINUE
 
         # ---------- EVENT RESPOND ----------
 
@@ -181,9 +186,12 @@ class PLAYING:
             # core.surface.blit(core.Texture[core.Texture.GRAY_BG], (0, 0))
             # print(core.Texture[core.Texture.GRAY_BG].get_width())
             core.screen.blit(core.pause_surface, (0, 0))
-            core.screen.blit(core.unpause_text,
-                             (core.WIDTH / 2 - core.unpause_text.get_width() / 2,
-                              core.HEIGHT / 2 - core.unpause_text.get_height() / 2 - 10))
+            core.screen.blit(core.unpause_text_1,
+                             (core.WIDTH / 2 - core.unpause_text_1.get_width() / 2,
+                              core.HEIGHT / 2 - core.unpause_text_1.get_height() / 2 - 10-20))
+            core.screen.blit(core.unpause_text_2,
+                             (core.WIDTH / 2 - core.unpause_text_2.get_width() / 2,
+                              core.HEIGHT / 2 - core.unpause_text_2.get_height() / 2 - 10+20))
         else:
             core.screen.blit(core.surface, (0, 0))
         pygame.display.flip()

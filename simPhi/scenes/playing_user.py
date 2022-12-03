@@ -45,6 +45,11 @@ class PLAYING:
 
                     else:
                         pygame.mixer.music.unpause()
+                elif event.scancode == 20:
+                    # Q
+                    core.scene = core.SELECT
+                    core.PAUSE = False
+                    return CONTINUE
                 else:
                     if not core.PAUSE:
                         # command format: pk (1 if down else 0) scancode beat
@@ -53,6 +58,7 @@ class PLAYING:
                 core.send_to_server(f"pk 0 {event.scancode} {int(core.beat)}")
             elif event.type == pygame.MOUSEWHEEL:
                 core.OFFSET += event.y * 25
+
 
         # ---------- EVENT RESPOND ----------
 
@@ -85,7 +91,15 @@ class PLAYING:
 
             for block in respond:
                 x1, y1, x2, y2, alpha = map(float, block.split(" "))
-                pygame.draw.line(core.surface, (255, 255, 255, alpha), (x1, y1), (x2, y2), width=5)
+                if (core.bad_num + core.miss_num) == 0 and core.good_num == 0:
+                    r, g, b = 238, 221, 130
+
+                elif (core.bad_num + core.miss_num) == 0:
+                    r, g, b = 30, 134, 245
+                else:
+                    r, g, b = 255, 255, 255
+
+                pygame.draw.line(core.surface, (r, g, b, alpha), (x1, y1), (x2, y2), width=5)
 
         respond = core.read_server()[:-2]
 
@@ -232,9 +246,12 @@ class PLAYING:
             # core.surface.blit(core.Texture[core.Texture.GRAY_BG], (0, 0))
             # print(core.Texture[core.Texture.GRAY_BG].get_width())
             core.screen.blit(core.pause_surface, (0, 0))
-            core.screen.blit(core.unpause_text,
-                             (core.WIDTH / 2 - core.unpause_text.get_width() / 2,
-                              core.HEIGHT / 2 - core.unpause_text.get_height() / 2 - 10))
+            core.screen.blit(core.unpause_text_1,
+                             (core.WIDTH / 2 - core.unpause_text_1.get_width() / 2,
+                              core.HEIGHT / 2 - core.unpause_text_1.get_height() / 2 - 10-20))
+            core.screen.blit(core.unpause_text_2,
+                             (core.WIDTH / 2 - core.unpause_text_2.get_width() / 2,
+                              core.HEIGHT / 2 - core.unpause_text_2.get_height() / 2 - 10+20))
         else:
             core.screen.blit(core.surface, (0, 0))
 
